@@ -2,7 +2,7 @@
   "name": "ai-usage-meter",
   "displayName": "Claude Code Usage, Codex Usage & Gemini CLI Usage Meter",
   "description": "Claude Code usage, Codex usage and Gemini CLI usage in the status bar: tokens, estimated cost and your Claude Code 5-hour and weekly limit, read offline from local files. Codex rate limits and a 30-day dashboard. Not affiliated with Anthropic, OpenAI or Google.",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -221,7 +221,7 @@
           "type": "boolean",
           "default": true,
           "order": 20,
-          "description": "Ask one time for a Marketplace rating after you have used the dashboard for a few days. You can answer \"Later\" or \"Don't ask again\". Nothing is sent anywhere."
+          "description": "Ask for a Marketplace rating after 3 dashboard views that loaded without an error, on 2 different days. \"Later\" asks one more time after 7 days, \"No thanks\" never asks again. It never asks after an error or more than 2 times. Nothing is sent anywhere."
         },
         "aiUsageMeter.showSupportLinks": {
           "type": "boolean",

@@ -77,7 +77,7 @@ Cost is tokens times a price table in US dollars per million tokens. The built-i
 | `aiUsageMeter.findClaudeAccounts` | `true` | With no folder set, also read `~/.claude-*` and `~/.config/claude` folders that hold projects. |
 | `aiUsageMeter.codexRoots` | `[]` | Codex session folders. Empty means `$CODEX_HOME/sessions`, else `~/.codex/sessions`. |
 | `aiUsageMeter.geminiRoots` | `[]` | Gemini CLI project folders. Empty means `~/.gemini/tmp`. |
-| `aiUsageMeter.askForRating` | `true` | Ask once for a Marketplace rating after a few days of use. |
+| `aiUsageMeter.askForRating` | `true` | Ask for a Marketplace rating after 3 dashboard views that loaded without an error, on 2 different days. "Later" asks one more time after 7 days, "No thanks" never again. It never asks after an error. Turn it off with `false`. |
 | `aiUsageMeter.showSupportLinks` | `true` | Show the Sponsor and More free viewers links under the dashboard. |
 
 ## Privacy

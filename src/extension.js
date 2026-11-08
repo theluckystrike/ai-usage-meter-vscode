@@ -59,7 +59,7 @@ class Meter {
     this.debounce = null;
     this.rating = createRatingPrompt({
       vscode, context, extensionId: EXT_ID, section: SECTION,
-      message: (n) => `Claude Code & Codex Usage has shown your usage dashboard ${n} times. A rating helps other people find it.`,
+      name: 'Claude Code Usage Meter',
     });
     context.subscriptions.push(this.item, { dispose: () => this.dispose() });
   }
@@ -96,7 +96,7 @@ class Meter {
         this.firstDone = true;
         this.render();
       } while (this.again);
-    })().finally(() => { this.scanning = null; });
+    })().catch((e) => { this.rating.failure(); throw e; }).finally(() => { this.scanning = null; });
     return this.scanning;
   }
 
