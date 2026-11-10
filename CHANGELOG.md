@@ -3,6 +3,7 @@
 ## 0.3.0 (2026-11-10)
 
 - Zovo Pro tools, 3 free tries each: Export Usage to CSV (one row per day, tool, account, project and model, or per reply) and Usage Report (Markdown, a month or a date range against the period before, by tool, project, model, account and day).
+- When there is no usage in the chosen period, Usage Report says so and opens nothing, and no free try is used (Export Usage to CSV already did this).
 - Everything that was free stays free. Zovo Pro commands in the Command Palette: Pay by card (USD 19), GitHub Sponsors, PayPal and Enter a key. Nothing about Pro shows in the status bar or the dashboard.
 - "More free viewers" now starts with the Zovo extensions most related to this one. Picking one opens its Marketplace page, where you choose to install it.
 - The README has a "Support Zovo" section with GitHub Sponsors and the developer's GitHub profile, and "More tools by Zovo" lists related extensions.

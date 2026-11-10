@@ -133,3 +133,46 @@ test('support: the dashboard footer shows by default and aiUsageMeter.showSuppor
     ext.deactivate();
   }
 });
+
+// FIX5 (VER20 BLOCK of c1fbe9de): a Usage Report with no usage in the period says so and uses no free try,
+// like Export Usage to CSV. A period with usage still opens the report and uses one try.
+test('usage report: no usage in the period shows a message, opens nothing and uses no free try', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'aiu-home-'));
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'aiu-empty-'));
+  fs.writeFileSync(path.join(empty, 'session-x.json'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 3]));
+  fs.writeFileSync(path.join(empty, 'broken.jsonl'), '{"type":"assistant","message":{"usage":\n');
+  const oldHome = process.env.HOME; process.env.HOME = home;
+  const fx = fixtures(NOW);
+  t.after(() => { process.env.HOME = oldHome; fx.cleanup(); fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(empty, { recursive: true, force: true }); });
+  const run = async (roots) => {
+    const f = fakeVscode({ ...roots, refreshSeconds: 3600 });
+    const info = [], opened = [];
+    Object.assign(f.vscode.window, {
+      showInformationMessage: async (m) => { info.push(m); },
+      showErrorMessage: async (m) => { info.push('ERROR ' + m); },
+      setStatusBarMessage: () => ({ dispose() {} }),
+      showTextDocument: async (d) => { opened.push(d); },
+      registerUriHandler: () => ({ dispose() {} }),
+    });
+    f.vscode.workspace.openTextDocument = async (o) => o;
+    const store = new Map();
+    const ext = withVscode(f.vscode, () => { for (const k of Object.keys(require.cache)) if (k.includes(`${path.sep}src${path.sep}`)) delete require.cache[k]; return require('../src/extension'); });
+    const context = { subscriptions: [], extensionPath: path.join(__dirname, '..'), globalState: { get: (k, d) => (store.has(k) ? store.get(k) : d), update: async (k, v) => { store.set(k, v); }, keys: () => [...store.keys()] } };
+    const api = ext.activate(context);
+    await api.meter.scan();
+    const r = await f.vscode.commands.executeCommand('aiUsageMeter.usageReport', { period: 'last30' });
+    ext.deactivate();
+    return { r, info, opened, tries: store.get('aiUsageMeter.proTries') || {} };
+  };
+  const none = await run({ claudeRoots: [empty], codexRoots: [empty], geminiRoots: [empty] });
+  assert.deepEqual(none.r, { replies: 0 });
+  assert.deepEqual(none.info, ['No usage in last 30 days. No free try was used.']);
+  assert.equal(none.opened.length, 0);
+  assert.deepEqual(none.tries, {});
+  const some = await run({ claudeRoots: [fx.claudeRoot], codexRoots: [fx.codexRoot], geminiRoots: [fx.geminiRoot] });
+  assert.ok(some.r.replies > 0);
+  assert.equal(some.opened.length, 1);
+  assert.deepEqual(some.tries, { 'Usage Report': 1 });
+});

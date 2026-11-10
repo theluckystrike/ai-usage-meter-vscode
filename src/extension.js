@@ -272,6 +272,8 @@ async function usageReport(opts = {}) {
   if (!period) return undefined;
   await ready();
   const r = PT.usageReport(meter.store.entries(), { period, table: meter.prices().table, tools: meter.s.tools, now: Date.now() });
+  // Nothing to report is not a result: say so and keep the free try (as Export Usage to CSV does).
+  if (!r.totals.replies) { vscode.window.showInformationMessage(`No usage in ${period.label.toLowerCase()}. No free try was used.`); return { replies: 0 }; }
   let doc;
   if (opts.out) { await vscode.workspace.fs.writeFile(opts.out, Buffer.from(r.markdown, 'utf8')); doc = await vscode.workspace.openTextDocument(opts.out); }
   else doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: r.markdown });
