@@ -1,5 +1,7 @@
 # Claude Code Usage, Codex Usage & Gemini CLI Usage Meter
 
+Zovo Pro: USD 19 once, every Zovo tool. The meter and the dashboard are free; two Pro tools for reports are in [Zovo Pro tools](#zovo-pro-tools).
+
 See your Claude Code 5-hour and weekly limit, plus today's Claude Code, Codex and Gemini CLI tokens and estimated cost, in the VS Code status bar. Everything is read offline from files on your own computer.
 
 ![The usage dashboard in VS Code with tiles for today's Claude Code, Codex and Gemini CLI tokens and cost, the Claude Code 5-hour and weekly limit in percent, the Codex limits and a 30-day stacked bar chart](images/dashboard-dark.png)
@@ -77,12 +79,25 @@ Cost is tokens times a price table in US dollars per million tokens. The built-i
 | `aiUsageMeter.findClaudeAccounts` | `true` | With no folder set, also read `~/.claude-*` and `~/.config/claude` folders that hold projects. |
 | `aiUsageMeter.codexRoots` | `[]` | Codex session folders. Empty means `$CODEX_HOME/sessions`, else `~/.codex/sessions`. |
 | `aiUsageMeter.geminiRoots` | `[]` | Gemini CLI project folders. Empty means `~/.gemini/tmp`. |
-| `aiUsageMeter.askForRating` | `true` | Ask for a Marketplace rating after 3 dashboard views that loaded without an error, on 2 different days. "Later" asks one more time after 7 days, "No thanks" never again. It never asks after an error. Turn it off with `false`. |
+| `aiUsageMeter.askForRating` | `true` | Ask for a rating after the dashboard loaded without an error in 2 sessions at least 4 hours apart |
 | `aiUsageMeter.showSupportLinks` | `true` | Show the Sponsor and More free viewers links under the dashboard. |
+
+## Zovo Pro tools
+
+The status bar, the limits, the 5-hour block and the whole dashboard stay free. Zovo Pro adds two tools for people who need the numbers outside VS Code, for an expense report, a client invoice or a team budget:
+
+| Tool | Command | What you get |
+|---|---|---|
+| Export Usage to CSV | "AI Usage: Export Usage to CSV (Pro)" | This month, last month or the last 7, 30 or 90 days as a CSV file. Pick one row per day, tool, Claude Code account, project folder and model, or one row per reply. Each row has input, output, cache write, cache read and total tokens and the estimated cost in US dollars. Tokens of models without a price are in their own column. |
+| Usage Report | "AI Usage: Usage Report for a Month or Period (Pro)" | A Markdown report of the same periods: estimated cost, tokens and replies against the period before (last month against the month before, this month against the same days of last month), then tables by tool, project folder, model, Claude Code account and day, and the 5 busiest days. |
+
+Both use the same files and the same price table as the dashboard, so the numbers match it. They hold only numbers, model ids, folder names and times, never the text of a prompt or a reply. The data covers `aiUsageMeter.historyDays` days (90 by default).
+
+Each tool works 3 times for free on this computer. A try counts only when the file was written or the report opened; Escape uses nothing. After that, starting a tool shows one panel: Pay by card (USD 19), GitHub Sponsors, PayPal or Enter a key. One payment turns on Pro in every Zovo extension on this computer. Nothing about Pro shows in the status bar or the dashboard.
 
 ## Privacy
 
-The extension only reads files. It doesn't write, move or delete session or config files, it sends nothing anywhere and it has no telemetry. From the Claude Code config file it keeps only the limit numbers and reset times: not your email, not your account id and not your login token. Lines that can't hold usage data are skipped before they're parsed. The dashboard runs under a strict Content Security Policy with no remote content.
+The extension only reads session and config files. It doesn't write, move or delete them, it sends nothing anywhere and it has no telemetry. The Pro tools write only the CSV or report file you save, and the Zovo Pro payment buttons open a web page only when you click them. From the Claude Code config file it keeps only the limit numbers and reset times: not your email, not your account id and not your login token. Lines that can't hold usage data are skipped before they're parsed. The dashboard runs under a strict Content Security Policy with no remote content.
 
 ## Known limits
 
@@ -93,10 +108,17 @@ The extension only reads files. It doesn't write, move or delete session or conf
 
 ## Support Zovo
 
-Zovo extensions are free, with no ads and no tracking. They are made by [theluckystrike](https://github.com/theluckystrike) on GitHub. If this one saves you time, you can support the work:
+Zovo Pro: USD 19 once, every Zovo viewer. [Get Zovo Pro on GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878) to turn on the Pro tools in this extension and in the other Zovo extensions you use. The free features stay free.
+
+Zovo extensions have no ads and no tracking. They are made by [theluckystrike](https://github.com/theluckystrike) on GitHub. You can also support the work with no Pro:
 
 - [Sponsor on GitHub](https://github.com/sponsors/theluckystrike)
+- [PayPal](https://www.paypal.com/paypalme/najzzz)
 - [Follow theluckystrike on GitHub](https://github.com/theluckystrike)
+
+### Need your format supported?
+
+Open a [format request](https://github.com/theluckystrike/ai-usage-meter-vscode/issues/new?template=format-request.yml) with a sample file, and I reply there whether it can be done. For USD 299 once, through [this GitHub Sponsors tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679995), I add your file format or a missing feature to this extension, with tests, within 7 days.
 
 ## More tools by Zovo
 

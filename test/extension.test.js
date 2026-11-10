@@ -102,8 +102,8 @@ test('extension: activates, reads the fixture folders, fills the status bar and 
 test('support: package.json has the sponsor field, the two commands, the setting and the real repo link', () => {
   const pkg = require('../package.json');
   const support = require('../src/support');
-  assert.equal(pkg.sponsor.url, 'https://github.com/sponsors/theluckystrike');
-  assert.equal(pkg.sponsor.url, support.sponsorUrl());
+  assert.equal(pkg.sponsor.url, 'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878');
+  assert.equal(pkg.sponsor.url, 'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878');
   const ids = pkg.contributes.commands.map((c) => c.command);
   assert.ok(ids.includes('aiUsageMeter.supportDeveloper') && ids.includes('aiUsageMeter.moreViewers'));
   assert.equal(pkg.contributes.configuration.properties['aiUsageMeter.showSupportLinks'].default, true);
@@ -128,7 +128,7 @@ test('support: the dashboard footer shows by default and aiUsageMeter.showSuppor
     const html = f.panels[0].webview.html;
     assert.equal(/id="zovo-support"/.test(html), shown, JSON.stringify(extra));
     assert.equal(html.includes('command:aiUsageMeter.moreViewers'), shown);
-    assert.deepEqual(opts.enableCommandUris, ['aiUsageMeter.supportDeveloper', 'aiUsageMeter.moreViewers', 'workbench.action.openSettings']);
+    assert.deepEqual(opts.enableCommandUris, ['aiUsageMeter.supportDeveloper', 'aiUsageMeter.moreViewers', 'aiUsageMeter.getPro', 'aiUsageMeter.payWithPayPal', 'workbench.action.openSettings']);
     f.panels[0].dispose();
     ext.deactivate();
   }

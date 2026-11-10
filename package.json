@@ -2,7 +2,7 @@
   "name": "ai-usage-meter",
   "displayName": "Claude Code Usage, Codex Usage & Gemini CLI Usage Meter",
   "description": "Claude Code usage, Codex usage and Gemini CLI usage in the status bar: tokens, estimated cost and your Claude Code 5-hour and weekly limit, read offline from local files. Codex rate limits and a 30-day dashboard. Not affiliated with Anthropic, OpenAI or Google.",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -80,6 +80,16 @@
         "icon": "$(refresh)"
       },
       {
+        "command": "aiUsageMeter.exportCsv",
+        "title": "Export Usage to CSV (Pro)...",
+        "category": "AI Usage"
+      },
+      {
+        "command": "aiUsageMeter.usageReport",
+        "title": "Usage Report for a Month or Period (Pro)...",
+        "category": "AI Usage"
+      },
+      {
         "command": "aiUsageMeter.editPrices",
         "title": "Edit Price Table",
         "category": "AI Usage"
@@ -103,6 +113,36 @@
         "command": "aiUsageMeter.moreViewers",
         "title": "More free viewers",
         "category": "AI Usage"
+      },
+      {
+        "command": "aiUsageMeter.getPro",
+        "title": "Get Zovo Pro (USD 19 once, all 22 Zovo extensions)",
+        "category": "Zovo Pro"
+      },
+      {
+        "command": "aiUsageMeter.payWithPayPal",
+        "title": "Pay for Zovo Pro with PayPal (USD 19, team of 5 USD 59)",
+        "category": "Zovo Pro"
+      },
+      {
+        "command": "aiUsageMeter.unlockWithSponsors",
+        "title": "I already paid: unlock with GitHub Sponsors",
+        "category": "Zovo Pro"
+      },
+      {
+        "command": "aiUsageMeter.enterLicenseKey",
+        "title": "Enter Zovo Pro license key",
+        "category": "Zovo Pro"
+      },
+      {
+        "command": "aiUsageMeter.removeLicense",
+        "title": "Remove Zovo Pro from this editor",
+        "category": "Zovo Pro"
+      },
+      {
+        "command": "aiUsageMeter.payByCard",
+        "title": "Pay for Zovo Pro by card (USD 19)",
+        "category": "Zovo Pro"
       }
     ],
     "configuration": {
@@ -221,7 +261,7 @@
           "type": "boolean",
           "default": true,
           "order": 20,
-          "description": "Ask for a Marketplace rating after 3 dashboard views that loaded without an error, on 2 different days. \"Later\" asks one more time after 7 days, \"No thanks\" never asks again. It never asks after an error or more than 2 times. Nothing is sent anywhere."
+          "description": "Ask for a rating after the dashboard loaded without an error in 2 sessions at least 4 hours apart. In Cursor, Windsurf and VSCodium \"Rate it\" opens Open VSX. You can answer \"Later\" or \"No thanks\". Nothing is sent anywhere."
         },
         "aiUsageMeter.showSupportLinks": {
           "type": "boolean",
@@ -267,6 +307,14 @@
             "completionEvents": [
               "onCommand:aiUsageMeter.editPrices"
             ]
+          },
+          {
+            "id": "zovo-related",
+            "title": "Files that often come with AI usage",
+            "description": "If your project also has agent sessions or agent skills, these free Zovo extensions work with them. A link opens the extension page, and you choose there whether to install it.\n[Agent Session Viewer](command:extension.open?%5B%22zovo.agent-session-viewer%22%5D)\n[Skill Shelf](command:extension.open?%5B%22zovo.skill-shelf%22%5D)",
+            "media": {
+              "markdown": "walkthrough/related.md"
+            }
           }
         ]
       }
@@ -286,6 +334,6 @@
     "url": "https://github.com/theluckystrike/ai-usage-meter-vscode"
   },
   "sponsor": {
-    "url": "https://github.com/sponsors/theluckystrike"
+    "url": "https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878"
   }
 }

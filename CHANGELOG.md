@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (2026-11-10)
+
+- Zovo Pro tools, 3 free tries each: Export Usage to CSV (one row per day, tool, account, project and model, or per reply) and Usage Report (Markdown, a month or a date range against the period before, by tool, project, model, account and day).
+- Everything that was free stays free. Zovo Pro commands in the Command Palette: Pay by card (USD 19), GitHub Sponsors, PayPal and Enter a key. Nothing about Pro shows in the status bar or the dashboard.
+- "More free viewers" now starts with the Zovo extensions most related to this one. Picking one opens its Marketplace page, where you choose to install it.
+- The README has a "Support Zovo" section with GitHub Sponsors and the developer's GitHub profile, and "More tools by Zovo" lists related extensions.
+- The walkthrough ends with a step that links free Zovo extensions for the files that often come with this one. A link opens the extension page; nothing installs on its own.
+- The footer link "Zovo Pro, USD 19" and the Marketplace Sponsor button open the Zovo Pro tier (USD 19 once, for every Zovo extension) instead of the general GitHub Sponsors page.
+- The rating question (at most 2 times, never after an error) now comes after 2 sessions at least 4 hours apart, also in a window that stays open, and "Rate it" opens Open VSX in Cursor, Windsurf and VSCodium.
+
 ## 0.2.4 (2026-11-08)
 
 - The rating question now comes after 3 dashboard views that loaded without an error, on 2 different days, and never after an error. "Later" asks one more time after 7 days, "No thanks" ends it, and it never asks more than 2 times. `aiUsageMeter.askForRating: false` turns it off. Nothing else changed.

@@ -14,6 +14,8 @@ const { fromWebview, dataMessage } = require('./core/protocol');
 const { buildHtml } = require('./html');
 const { createRatingPrompt } = require('./rate');
 const { registerSupport, commandUris, showLinks } = require('./support');
+const { createPro } = require('./pro');
+const PT = require('./core/protools');
 
 const SECTION = 'aiUsageMeter';
 const EXT_ID = 'zovo.ai-usage-meter';
@@ -216,12 +218,79 @@ class Meter {
 
 let meter = null;
 
+// ---------- Zovo Pro tools (0.3.0): Export Usage to CSV, Usage Report ----------
+let pro = null;
+
+async function pickPeriod(title, id) {
+  const list = PT.periods(Date.now());
+  if (id) return list.find((p) => p.id === id);
+  const pick = await vscode.window.showQuickPick(list.map((p) => ({ label: p.label, p })), { title, placeHolder: `Which period? The meter keeps ${meter.s.historyDays} days of history (aiUsageMeter.historyDays).` });
+  return pick && pick.p;
+}
+
+async function ready() { if (meter.scanning) await meter.scanning; else if (!meter.firstDone) await meter.scan(); }
+
+/** opts (tests, scripts): { period: 'thisMonth'|'lastMonth'|'last7'|'last30'|'last90', level: 'daily'|'replies', out: Uri, quiet } */
+async function exportCsv(opts = {}) {
+  const feature = 'Export Usage to CSV';
+  const ticket = await pro.begin(feature);
+  if (!ticket) return undefined;
+  const period = await pickPeriod(feature, opts.period);
+  if (!period) return undefined;
+  let level = opts.level;
+  if (!level) {
+    const l = await vscode.window.showQuickPick([
+      { label: 'One row per day, tool, account, project and model', level: 'daily' },
+      { label: 'One row per reply (every message with usage)', level: 'replies' },
+    ], { title: feature });
+    if (!l) return undefined;
+    level = l.level;
+  }
+  await ready();
+  const r = PT.usageCsv(meter.store.entries(), { period, table: meter.prices(), level, tools: meter.s.tools });
+  if (!r.rows) { vscode.window.showInformationMessage(`No usage in ${period.label.toLowerCase()}. Nothing was written.`); return { rows: 0 }; }
+  let out = opts.out;
+  if (!out) {
+    const base = vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0] ? vscode.workspace.workspaceFolders[0].uri : vscode.Uri.file(os.homedir());
+    out = await vscode.window.showSaveDialog({ defaultUri: vscode.Uri.joinPath(base, `ai-usage-${period.id}-${new Date().toISOString().slice(0, 10)}.csv`), filters: { CSV: ['csv'] }, saveLabel: 'Export' });
+    if (!out) return undefined;
+  }
+  await vscode.workspace.fs.writeFile(out, Buffer.from(r.csv, 'utf8'));
+  await ticket.done();
+  const msg = `Wrote ${r.rows.toLocaleString('en-US')} rows (${period.label}) to ${path.basename(out.fsPath || out.path)}.`;
+  if (opts.quiet) vscode.window.setStatusBarMessage('AI Usage Meter: ' + msg, 8000);
+  else vscode.window.showInformationMessage(msg, 'Open').then((p) => p && vscode.window.showTextDocument(out));
+  return { rows: r.rows, cost: r.totals.cost, tokens: r.totals.total, out: out.toString() };
+}
+
+/** opts: { period, out: Uri } */
+async function usageReport(opts = {}) {
+  const feature = 'Usage Report';
+  const ticket = await pro.begin(feature);
+  if (!ticket) return undefined;
+  const period = await pickPeriod(feature, opts.period);
+  if (!period) return undefined;
+  await ready();
+  const r = PT.usageReport(meter.store.entries(), { period, table: meter.prices(), tools: meter.s.tools, now: Date.now() });
+  let doc;
+  if (opts.out) { await vscode.workspace.fs.writeFile(opts.out, Buffer.from(r.markdown, 'utf8')); doc = await vscode.workspace.openTextDocument(opts.out); }
+  else doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: r.markdown });
+  await vscode.window.showTextDocument(doc, { preview: false });
+  await ticket.done();
+  return { cost: r.totals.cost, tokens: r.totals.total, replies: r.totals.replies, before: r.before.cost, lines: r.markdown.split('\n').length };
+}
+
+function proFailed(e) { vscode.window.showErrorMessage(`AI Usage Meter: ${e && e.message || e}`); return undefined; }
+
 function activate(context) {
   registerSupport({ vscode, context, prefix: SECTION, selfId: EXT_ID });
   meter = new Meter(context);
+  pro = createPro({ vscode, context });
   context.subscriptions.push(
     vscode.commands.registerCommand('aiUsageMeter.openDashboard', () => meter.openDashboard()),
     vscode.commands.registerCommand('aiUsageMeter.refresh', () => meter.scan()),
+    vscode.commands.registerCommand('aiUsageMeter.exportCsv', (o) => exportCsv(o && !o.scheme ? o : {}).catch(proFailed)),
+    vscode.commands.registerCommand('aiUsageMeter.usageReport', (o) => usageReport(o && !o.scheme ? o : {}).catch(proFailed)),
     vscode.commands.registerCommand('aiUsageMeter.openSettings', () => vscode.commands.executeCommand('workbench.action.openSettings', SECTION)),
     vscode.commands.registerCommand('aiUsageMeter.editPrices', () => vscode.commands.executeCommand('workbench.action.openSettings', `${SECTION}.prices`)),
     vscode.commands.registerCommand('aiUsageMeter.openWalkthrough', () => vscode.commands.executeCommand('workbench.action.openWalkthrough', `${EXT_ID}#aiUsageMeter.start`, false)),
