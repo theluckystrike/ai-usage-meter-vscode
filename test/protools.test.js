@@ -122,3 +122,14 @@ test('package.json: both tools in the palette, the Zovo Pro group with Pay by ca
   for (const c of ['aiUsageMeter.exportCsv', 'aiUsageMeter.usageReport', 'aiUsageMeter.getPro', 'aiUsageMeter.payByCard', 'aiUsageMeter.enterLicenseKey']) assert.ok(cmds.includes(c), c);
   assert.ok(!/registerCommands\(/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'pro.js'), 'utf8')));
 });
+
+test('regression (real VS Code host check, 0.3.0 build 1): the Pro tools get the price table, not the buildTable result', () => {
+  const ext = fs.readFileSync(path.join(__dirname, '..', 'src', 'extension.js'), 'utf8');
+  const calls = ext.match(/PT\.usage(Csv|Report)\([^;]*/g) || [];
+  assert.equal(calls.length, 2);
+  for (const c of calls) assert.match(c, /table: meter\.prices\(\)\.table/, c);
+  const { table: t } = P.buildTable({});
+  const r = PT.usageCsv([e('claude', NOW - H, 'claude-opus-5-5', '/w')], { period: period('last7'), table: t });
+  assert.ok(r.totals.cost > 0);
+  assert.equal(PT.usageCsv([e('claude', NOW - H, 'claude-opus-5-5', '/w')], { period: period('last7'), table: P.buildTable({}) }).totals.cost, 0, 'the wrong argument gives 0, which is what the host check showed');
+});

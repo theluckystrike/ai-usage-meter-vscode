@@ -247,7 +247,7 @@ async function exportCsv(opts = {}) {
     level = l.level;
   }
   await ready();
-  const r = PT.usageCsv(meter.store.entries(), { period, table: meter.prices(), level, tools: meter.s.tools });
+  const r = PT.usageCsv(meter.store.entries(), { period, table: meter.prices().table, level, tools: meter.s.tools });
   if (!r.rows) { vscode.window.showInformationMessage(`No usage in ${period.label.toLowerCase()}. Nothing was written.`); return { rows: 0 }; }
   let out = opts.out;
   if (!out) {
@@ -271,7 +271,7 @@ async function usageReport(opts = {}) {
   const period = await pickPeriod(feature, opts.period);
   if (!period) return undefined;
   await ready();
-  const r = PT.usageReport(meter.store.entries(), { period, table: meter.prices(), tools: meter.s.tools, now: Date.now() });
+  const r = PT.usageReport(meter.store.entries(), { period, table: meter.prices().table, tools: meter.s.tools, now: Date.now() });
   let doc;
   if (opts.out) { await vscode.workspace.fs.writeFile(opts.out, Buffer.from(r.markdown, 'utf8')); doc = await vscode.workspace.openTextDocument(opts.out); }
   else doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: r.markdown });
