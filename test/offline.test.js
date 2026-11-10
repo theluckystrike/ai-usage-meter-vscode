@@ -19,8 +19,16 @@ test('offline: no network modules, no fetch, no file writes in shipped code', ()
     const src = fs.readFileSync(f, 'utf8');
     assert.doesNotMatch(src, /require\(['"](https?|net|tls|dgram|http2|child_process)['"]\)/, f);
     assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/, f);
+    // 0.3.0: two exceptions, each checked below. The Zovo Pro license module writes only ~/.zovo/pro.json after an
+    // unlock the user started; the Pro tools write only the CSV or report file the user saved.
+    if (f.includes(path.join('src', 'license') + path.sep) || f.endsWith(path.join('src', 'extension.js'))) continue;
     assert.doesNotMatch(src, /writeFile|appendFile|createWriteStream|\.unlink|\.rm\(|rmSync|renameSync|\.rename\(/, f);
   }
+  const ext = fs.readFileSync(path.join(root, 'src', 'extension.js'), 'utf8');
+  const writes = ext.match(/^.*(writeFile|appendFile|createWriteStream|\.unlink|\.rm\(|rmSync|renameSync|\.rename\().*$/gm) || [];
+  assert.equal(writes.length, 2, writes.join('\n'));
+  for (const w of writes) assert.match(w, /await vscode\.workspace\.fs\.writeFile\((out|opts\.out), Buffer\.from\(r\.(csv|markdown), 'utf8'\)\)/, w);
+  assert.doesNotMatch(ext, /\b(rm|unlink|rename)Sync\b|fs\.promises\.(rm|unlink|rename)/);
 });
 
 test('manifest: id, name, keywords and the not-affiliated line', () => {
