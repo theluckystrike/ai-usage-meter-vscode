@@ -94,3 +94,5 @@ th { color: var(--vscode-descriptionForeground); font-weight: 600; font-size: 0.
   .bar.s-codex { fill: GrayText; }
   .bar.s-gemini { fill: LinkText; }
 }
+/* REACH1: the Zovo Pro row gets its own full-width line under the title and controls, never over the charts */
+header.top > .zovo-reach1 { flex: 0 0 100%; margin: 0; }

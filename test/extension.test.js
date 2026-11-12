@@ -128,7 +128,8 @@ test('support: the dashboard footer shows by default and aiUsageMeter.showSuppor
     const html = f.panels[0].webview.html;
     assert.equal(/id="zovo-support"/.test(html), shown, JSON.stringify(extra));
     assert.equal(html.includes('command:aiUsageMeter.moreViewers'), shown);
-    assert.deepEqual(opts.enableCommandUris, ['aiUsageMeter.supportDeveloper', 'aiUsageMeter.moreViewers', 'aiUsageMeter.getPro', 'aiUsageMeter.payWithPayPal', 'workbench.action.openSettings']);
+    // REACH1 (0.3.1): plus the two Pro tool commands of the dashboard's Pro row (getPro is already in the list)
+    assert.deepEqual(opts.enableCommandUris, ['aiUsageMeter.supportDeveloper', 'aiUsageMeter.moreViewers', 'aiUsageMeter.getPro', 'aiUsageMeter.payWithPayPal', 'workbench.action.openSettings', 'aiUsageMeter.exportCsv', 'aiUsageMeter.usageReport']);
     f.panels[0].dispose();
     ext.deactivate();
   }

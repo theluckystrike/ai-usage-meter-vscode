@@ -31,7 +31,7 @@ function csp(cspSource, nonce) {
   ].join('; ');
 }
 
-/** o: { cspSource, scriptUri, styleUri, nonce?, showSupportLinks? } */
+/** o: { cspSource, scriptUri, styleUri, nonce?, showSupportLinks?, head?: (nonce) => html (REACH1 row style and script) } */
 function buildHtml(o) {
   const nonce = o.nonce || makeNonce();
   const footer = footerHtml('aiUsageMeter', o.showSupportLinks !== false, '');
@@ -44,6 +44,7 @@ function buildHtml(o) {
 <link rel="stylesheet" href="${esc(o.styleUri)}">
 ${footer ? `<style nonce="${nonce}">${FOOTER_CSS}\n.zovo-support{padding:12px 0 4px}</style>` : ''}
 <title>AI Usage</title>
+${typeof o.head === 'function' ? o.head(nonce) : ''}
 </head>
 <body>
 <header class="top">

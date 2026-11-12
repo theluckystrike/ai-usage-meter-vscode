@@ -14,7 +14,9 @@ const { fromWebview, dataMessage } = require('./core/protocol');
 const { buildHtml } = require('./html');
 const { createRatingPrompt } = require('./rate');
 const { registerSupport, commandUris, showLinks } = require('./support');
-const { createPro } = require('./pro');
+const { createPro, triesById } = require('./pro');
+const { createReach } = require('./reach');
+const reachConfig = require('./reach-config');
 const PT = require('./core/protools');
 
 const SECTION = 'aiUsageMeter';
@@ -141,8 +143,9 @@ class Meter {
       enableScripts: true,
       retainContextWhenHidden: false,
       localResourceRoots: [media],
-      enableCommandUris: commandUris(SECTION),
+      enableCommandUris: [...new Set([...commandUris(SECTION), ...(reach ? reach.commandIds() : [])])],
     });
+    if (reach) reach.attach(panel.webview, panel);
     panel.iconPath = vscode.Uri.file(path.join(this.context.extensionPath, 'media', 'pulse.svg'));
     this.panel = panel;
     this.allRows = false;
@@ -153,8 +156,10 @@ class Meter {
       scriptUri: w.asWebviewUri(vscode.Uri.joinPath(media, 'dashboard.js')).toString(),
       styleUri: w.asWebviewUri(vscode.Uri.joinPath(media, 'dashboard.css')).toString(),
       showSupportLinks: showLinks(vscode, SECTION),
+      head: reach ? (n) => reach.headHtml(n) : undefined,
     });
     w.onDidReceiveMessage((raw) => {
+      if (reach && reach.onMessage(raw)) return;
       const m = fromWebview(raw);
       if (!m) return;
       if (m.type === 'ready') this.postData();
@@ -220,6 +225,7 @@ let meter = null;
 
 // ---------- Zovo Pro tools (0.3.0): Export Usage to CSV, Usage Report ----------
 let pro = null;
+let reach = null; // REACH1: the Pro row in the dashboard's header (src/reach.js)
 
 async function pickPeriod(title, id) {
   const list = PT.periods(Date.now());
@@ -287,12 +293,18 @@ function proFailed(e) { vscode.window.showErrorMessage(`AI Usage Meter: ${e && e
 function activate(context) {
   registerSupport({ vscode, context, prefix: SECTION, selfId: EXT_ID });
   meter = new Meter(context);
-  pro = createPro({ vscode, context });
+  pro = createPro({ vscode, context, onUsed: () => { if (reach) reach.refresh(); } });
+  // REACH1: the Pro row (Export Usage to CSV, Usage Report: "3 free tries" / "N tries left", Get Zovo Pro, close) sits on
+  // its own line under the dashboard's header, only in the dashboard the user opened. The tools read the usage logs,
+  // not a file, so there is no Explorer entry. A row click tags a card link <install id>_toolbar. The tries store is
+  // keyed by tool name, so the row reads it through triesById.
+  reach = createReach({ vscode, ...reachConfig, context: { subscriptions: context.subscriptions, globalState: triesById(context.globalState) }, licensed: () => pro.has() });
+  if (pro.license && pro.license.onDidChange) pro.license.onDidChange(() => reach.refresh());
   context.subscriptions.push(
     vscode.commands.registerCommand('aiUsageMeter.openDashboard', () => meter.openDashboard()),
     vscode.commands.registerCommand('aiUsageMeter.refresh', () => meter.scan()),
-    vscode.commands.registerCommand('aiUsageMeter.exportCsv', (o) => exportCsv(o && !o.scheme ? o : {}).catch(proFailed)),
-    vscode.commands.registerCommand('aiUsageMeter.usageReport', (o) => usageReport(o && !o.scheme ? o : {}).catch(proFailed)),
+    vscode.commands.registerCommand('aiUsageMeter.exportCsv', reach.wrap((o) => exportCsv(o && !o.scheme ? o : {}).catch(proFailed))),
+    vscode.commands.registerCommand('aiUsageMeter.usageReport', reach.wrap((o) => usageReport(o && !o.scheme ? o : {}).catch(proFailed))),
     vscode.commands.registerCommand('aiUsageMeter.openSettings', () => vscode.commands.executeCommand('workbench.action.openSettings', SECTION)),
     vscode.commands.registerCommand('aiUsageMeter.editPrices', () => vscode.commands.executeCommand('workbench.action.openSettings', `${SECTION}.prices`)),
     vscode.commands.registerCommand('aiUsageMeter.openWalkthrough', () => vscode.commands.executeCommand('workbench.action.openWalkthrough', `${EXT_ID}#aiUsageMeter.start`, false)),

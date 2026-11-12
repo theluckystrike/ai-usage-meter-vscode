@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2026-11-12)
+
+- The usage dashboard now has a small Zovo Pro row under its title: Export Usage to CSV and Usage Report, each with the free tries left on this computer (3 per tool), and Get Zovo Pro. The × button hides it until you restart VS Code. It is not shown when you have Zovo Pro.
+- Nothing else changed: everything free stays free, and nothing opens or pops up when VS Code starts.
+
 ## 0.3.0 (2026-11-10)
 
 - Zovo Pro tools, 3 free tries each: Export Usage to CSV (one row per day, tool, account, project and model, or per reply) and Usage Report (Markdown, a month or a date range against the period before, by tool, project, model, account and day).

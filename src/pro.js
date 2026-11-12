@@ -4,6 +4,7 @@
 // error uses nothing. After the 3 tries, starting the tool shows one panel with the ways to pay (src/license). Nothing
 // about Pro shows when a file opens, at activation or after an update. Everything that was free stays free.
 const { createLicense } = require('./license');
+const { withSurface } = require('./reach');
 
 const FREE_TRIES = 3;
 
@@ -11,7 +12,7 @@ const FREE_TRIES = 3;
  * opts: { vscode, context, sku, product, section, tools: { 'Tool title': 'one line for the panel' }, license?, tries? }
  * Registers the Zovo Pro palette commands (<section>.getPro, .payByCard, ...) and the vscode:// license link.
  */
-function createPro({ vscode, context, sku, product, section, tools, license, tries = FREE_TRIES, register = true }) {
+function createPro({ vscode, context, sku, product, section, tools, license, tries = FREE_TRIES, register = true, onUsed }) {
   const TRIES_KEY = `${section}.proTries`;
   const lic = license || createLicense({ vscode, context, sku, name: 'Zovo', product, proTools: Object.keys(tools), commandPrefix: section });
   // createLicense registers the Zovo Pro palette commands itself (commandPrefix); registering them here again would
@@ -27,6 +28,7 @@ function createPro({ vscode, context, sku, product, section, tools, license, tri
     const t = Object.assign({}, context.globalState.get(TRIES_KEY, {}));
     t[feature] = Number(t[feature] || 0) + 1;
     await context.globalState.update(TRIES_KEY, t);
+    if (typeof onUsed === 'function') { try { onUsed(feature); } catch { /* the Pro row only */ } }
     return t[feature];
   }
   const note = (feature, n) => {
@@ -53,7 +55,7 @@ function createPro({ vscode, context, sku, product, section, tools, license, tri
         let spent = false;
         return { pro: false, async done() { if (spent) return 0; spent = true; const n = await spend(feature); note(feature, n); return n; } };
       }
-      const ok = await lic.requirePro(feature, { detail: tools[feature] || '', triesUsed: tries });
+      const ok = await lic.requirePro(feature, withSurface({ detail: tools[feature] || '', triesUsed: tries }));
       return ok ? free : null;
     },
   };
@@ -65,8 +67,26 @@ const TOOLS = {
 };
 
 /** The usage meter's Pro: the shared wiring with this extension's tools. */
-function createMeterPro({ vscode, context, license, tries }) {
-  return createPro({ vscode, context, sku: 'ai-usage-pro', product: 'AI Usage Meter', section: 'aiUsageMeter', tools: TOOLS, license, tries });
+function createMeterPro({ vscode, context, license, tries, onUsed }) {
+  return createPro({ vscode, context, sku: 'ai-usage-pro', product: 'AI Usage Meter', section: 'aiUsageMeter', tools: TOOLS, license, tries, onUsed });
 }
 
-module.exports = { createPro: createMeterPro, createProCore: createPro, FREE_TRIES, TOOLS };
+/** REACH1: the tool ids of the dashboard's Pro row (src/reach-config.js) and the tool names the tries store uses. */
+const TOOL_IDS = { csv: 'Export Usage to CSV', report: 'Usage Report' };
+
+/**
+ * REACH1: the tries store (aiUsageMeter.proTries) is keyed by tool name ("Export Usage to CSV"); the row reads it by
+ * tool id. Returns a read-only globalState view whose tries value is keyed by id. Live counting is unchanged.
+ */
+function triesById(globalState, ids = TOOL_IDS, key = 'aiUsageMeter.proTries') {
+  return {
+    get(k, dflt) {
+      const v = globalState.get(k, dflt);
+      if (k !== key) return v;
+      const t = v || {};
+      return Object.fromEntries(Object.entries(ids).map(([id, name]) => [id, Number(t[name]) || 0]));
+    },
+  };
+}
+
+module.exports = { createPro: createMeterPro, createProCore: createPro, FREE_TRIES, TOOLS, TOOL_IDS, triesById };
