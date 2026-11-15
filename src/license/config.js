@@ -8,5 +8,21 @@ module.exports = {
   "gumroad_pro_url": "",
   "gumroad_team": "",
   "pro_extensions": 22,
-  "card_buy_url": "https://license.zovo.one/buy/zovo-pro"
+  "card_buy_url": "https://license.zovo.one/buy/zovo-pro",
+  "listing": "aiusage",
+  "pro_info": {
+    "triesKey": "aiUsageMeter.proTries",
+    "tools": [
+      {
+        "id": "Export Usage to CSV",
+        "title": "Export Usage to CSV",
+        "line": "Writes your Claude Code, Codex and Gemini CLI usage for a period to a CSV file: one row per day, tool, account, project and model (or one row per reply), with tokens and estimated cost."
+      },
+      {
+        "id": "Usage Report",
+        "title": "Usage Report",
+        "line": "Writes a Markdown report of a month or a date range: estimated cost and tokens against the period before, and tables by tool, project folder, model, Claude Code account and day, with the busiest days."
+      }
+    ]
+  }
 };

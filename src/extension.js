@@ -294,7 +294,7 @@ function activate(context) {
   registerSupport({ vscode, context, prefix: SECTION, selfId: EXT_ID });
   meter = new Meter(context);
   pro = createPro({ vscode, context, onUsed: () => { if (reach) reach.refresh(); } });
-  // REACH1: the Pro row (Export Usage to CSV, Usage Report: "3 free tries" / "N tries left", Get Zovo Pro, close) sits on
+  // REACH1: the Pro row (Export Usage to CSV, Usage Report: "1 free try" / "N tries left", Get Zovo Pro, close) sits on
   // its own line under the dashboard's header, only in the dashboard the user opened. The tools read the usage logs,
   // not a file, so there is no Explorer entry. A row click tags a card link <install id>_toolbar. The tries store is
   // keyed by tool name, so the row reads it through triesById.

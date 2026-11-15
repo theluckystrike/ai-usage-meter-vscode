@@ -101,7 +101,7 @@ test('real session files: the report and the CSV agree with the dashboard number
   } finally { fx.cleanup(); }
 });
 
-test('Pro: 3 free tries per tool, used only after the file or report exists; then the card1 panel', async () => {
+test('Pro: 1 free try per tool, used only after the file or report exists; then the card1 panel', async () => {
   const { createPro, TOOLS } = require('../src/pro');
   assert.deepEqual(Object.keys(TOOLS), ['Export Usage to CSV', 'Usage Report']);
   const store = new Map(); const panels = [];
@@ -110,9 +110,9 @@ test('Pro: 3 free tries per tool, used only after the file or report exists; the
   const license = { ready: Promise.resolve(), isPro: () => false, requirePro: async (f, o) => { panels.push([f, o.triesUsed]); return false; } };
   const pro = createPro({ vscode, context, license });
   for (let i = 0; i < 4; i++) assert.ok(await pro.begin('Usage Report'));
-  for (let i = 0; i < 3; i++) await (await pro.begin('Usage Report')).done();
+  for (let i = 0; i < 1; i++) await (await pro.begin('Usage Report')).done();
   assert.equal(await pro.begin('Usage Report'), null);
-  assert.deepEqual(panels, [['Usage Report', 3]]);
+  assert.deepEqual(panels, [['Usage Report', 1]]);
   assert.ok(await pro.begin('Export Usage to CSV'));
 });
 

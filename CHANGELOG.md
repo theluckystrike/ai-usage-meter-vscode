@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 (2026-11-15)
+
+- Pro tools now have 1 free try each. Each tool runs fully once. The next use opens the Pro panel after you click the tool.
+- Previous uses still count. Existing keys and Pro access keep working.
+- Updated the shared rating module to v2.3 for release checks. Saved rating preferences carry over, and the window warmup still prevents a prompt on open.
+
 ## 0.3.1 (2026-11-12)
 
 - The usage dashboard now has a small Zovo Pro row under its title: Export Usage to CSV and Usage Report, each with the free tries left on this computer (3 per tool), and Get Zovo Pro. The × button hides it until you restart VS Code. It is not shown when you have Zovo Pro.

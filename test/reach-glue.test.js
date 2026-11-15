@@ -30,16 +30,16 @@ function make(over = {}) {
 }
 const ids = cfg.tools.map((t) => t.id);
 
-test('row: one link per Pro tool with "3 free tries" or "N tries left" from the tries store, then Get Zovo Pro', () => {
+test('row: one link per Pro tool with "1 free try" or "N tries left" from the tries store, then Get Zovo Pro', () => {
   assert.ok(cfg.tools.length > 0);
   const used = { [ids[0]]: 1 };
   if (ids[1]) used[ids[1]] = 3;
   const { r } = make({ store: { [cfg.triesKey]: used } });
   const html = r.rowHtml();
   assert.equal((html.match(/class="zovo-reach1-tool"/g) || []).length, cfg.tools.length);
-  assert.match(html, /2 tries left/);
+  assert.match(html, /0 tries left/);
   if (ids[1]) assert.match(html, /0 tries left/);
-  if (ids[2]) assert.match(html, /3 free tries/);
+  if (ids[2]) assert.match(html, /1 free try/);
   assert.match(html, new RegExp(`command:${cfg.prefix.replace('.', '\\.')}\\.getPro\\?`));
   assert.match(html, />Get Zovo Pro</);
   for (const t of cfg.tools) assert.ok(html.includes(`command:${t.command}?${encodeURIComponent(JSON.stringify([{ surface: 'toolbar' }]))}`), t.command);

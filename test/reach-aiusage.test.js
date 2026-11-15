@@ -96,7 +96,7 @@ test('dashboard: the row is in the page head script with labels from the store; 
   assert.ok(head.includes(JSON.stringify('header.top')), 'slot: the dashboard header');
   assert.ok(head.indexOf('zovo-reach1') < html.indexOf('dashboard.js'), 'boot script before dashboard.js (acquireVsCodeApi once)');
   const row = JSON.parse(`"${head.match(/var html = "((?:[^"\\]|\\.)*)"/)[1]}"`);
-  assert.match(row, /Export Usage to CSV[\s\S]*2 tries left/);
+  assert.match(row, /Export Usage to CSV[\s\S]*0 tries left/);
   assert.match(row, /Usage Report[\s\S]*0 tries left/);
   assert.ok(row.includes(`command:aiUsageMeter.exportCsv?${encodeURIComponent(JSON.stringify([{ surface: 'toolbar' }]))}`));
   assert.match(row, /command:aiUsageMeter\.getPro\?/);
@@ -112,10 +112,10 @@ test('row click after the 3 tries: Pro panel -> Pay by card carries _toolbar; a 
   assert.match(st.modals.at(-1), /Export Usage to CSV is part of Zovo Pro/);
   const url = decodeURIComponent(st.external.at(-1) || '');
   assert.match(url, /license\.zovo\.one\/buy\/zovo-pro/);
-  assert.match(url, /client_reference_id=[^&]*_toolbar(&|$)/);
+  assert.match(url, /client_reference_id=[^&]*_toolbar_aiusage(&|$)/);
   st.modal.push('Pay by card (USD 19)');
   await f.vscode.commands.executeCommand('aiUsageMeter.usageReport');
-  assert.ok(!/_toolbar(&|$)/.test(decodeURIComponent(st.external.at(-1) || '')));
+  assert.ok(!/_toolbar_aiusage(&|$)/.test(decodeURIComponent(st.external.at(-1) || '')));
 });
 
 test('package.json: no Explorer entry and no wrapper commands (the tools take no file); menus as live', () => {

@@ -2,7 +2,7 @@
   "name": "ai-usage-meter",
   "displayName": "Claude Code Usage, Codex Usage & Gemini CLI Usage Meter",
   "description": "Claude Code usage, Codex usage and Gemini CLI usage in the status bar: tokens, estimated cost and your Claude Code 5-hour and weekly limit, read offline from local files. Codex rate limits and a 30-day dashboard. Not affiliated with Anthropic, OpenAI or Google.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -53,6 +53,7 @@
   ],
   "main": "./src/extension.js",
   "activationEvents": [
+    "onUri",
     "onStartupFinished"
   ],
   "capabilities": {
@@ -142,6 +143,11 @@
       {
         "command": "aiUsageMeter.payByCard",
         "title": "Pay for Zovo Pro by card (USD 19)",
+        "category": "Zovo Pro"
+      },
+      {
+        "command": "aiUsageMeter.enterKey",
+        "title": "Enter a key",
         "category": "Zovo Pro"
       }
     ],

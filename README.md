@@ -1,5 +1,6 @@
 # Claude Code Usage, Codex Usage & Gemini CLI Usage Meter
 
+Pro tools now have 1 free try each. Each tool runs fully once. Your next click on that tool opens the Pro panel.
 Zovo Pro: USD 19 once, every Zovo tool. The meter and the dashboard are free; two Pro tools for reports are in [Zovo Pro tools](#zovo-pro-tools).
 
 See your Claude Code 5-hour and weekly limit, plus today's Claude Code, Codex and Gemini CLI tokens and estimated cost, in the VS Code status bar. Everything is read offline from files on your own computer.
@@ -93,7 +94,7 @@ The status bar, the limits, the 5-hour block and the whole dashboard stay free. 
 
 Both use the same files and the same price table as the dashboard, so the numbers match it. They hold only numbers, model ids, folder names and times, never the text of a prompt or a reply. The data covers `aiUsageMeter.historyDays` days (90 by default).
 
-Each tool works 3 times for free on this computer. A try counts only when the file was written or the report opened; Escape uses nothing. After that, starting a tool shows one panel: Pay by card (USD 19), GitHub Sponsors, PayPal or Enter a key. One payment turns on Pro in every Zovo extension on this computer. Nothing about Pro shows in the status bar or the dashboard.
+Each tool works once for free on this computer. A try counts only when the file was written or the report opened; Escape uses nothing. After that, starting a tool shows one panel: Pay by card (USD 19), GitHub Sponsors, PayPal or Enter a key. One payment turns on Pro in every Zovo extension on this computer. Nothing about Pro shows in the status bar or the dashboard.
 
 ## Privacy
 

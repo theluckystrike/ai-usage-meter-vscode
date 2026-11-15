@@ -1,8 +1,10 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const reach = require('../src/license/reach1');
-const idx = require('../src/license/index');
+// factory folder, or an extension repo after apply.sh (src/license; src/zovo for XLSX)
+const dir = ['..', '../src/license', '../src/zovo'].find((d) => require('fs').existsSync(require('path').join(__dirname, d, 'reach1.js'))) || '..';
+const reach = require(`${dir}/reach1`);
+const idx = require(`${dir}/index`);
 
 const tools = [
   { id: 'merge', title: 'Merge PDFs', command: 'pdf.merge', extensions: ['.pdf'] },
@@ -10,11 +12,14 @@ const tools = [
 ];
 
 test('REACH1 tries label reads the existing counter as a remaining count', () => {
-  assert.equal(reach.triesLabel(3), '3 free tries');
-  assert.equal(reach.triesLabel(2), '2 tries left');
-  assert.equal(reach.triesLabel(1), '1 try left');
+  // TRIES1 (15 Nov): 1 free try per Pro tool
+  assert.equal(reach.DEFAULT_TRIES, 1);
+  assert.equal(reach.triesLabel(1), '1 free try');
   assert.equal(reach.triesLabel(0), '0 tries left');
-  assert.deepEqual(reach.remainingTries({ get: (key) => key === 'viewer.proTrial' ? { merge: 1, split: 3 } : {} }, 'viewer.proTrial', tools), { merge: 2, split: 0 });
+  assert.equal(reach.triesLabel(2), '2 tries left');
+  assert.deepEqual(reach.remainingTries({ get: (key) => key === 'viewer.proTrial' ? { merge: 1, split: 3 } : {} }, 'viewer.proTrial', tools), { merge: 0, split: 0 });
+  assert.deepEqual(reach.remainingTries({ get: () => ({}) }, 'viewer.proTrial', tools), { merge: 1, split: 1 });
+  assert.deepEqual(reach.remainingTries({ get: (key) => key === 'viewer.proTrial' ? { merge: 1, split: 3 } : {} }, 'viewer.proTrial', tools, 3), { merge: 2, split: 0 });
 });
 
 test('REACH1 card links carry toolbar and context surface tags', () => {

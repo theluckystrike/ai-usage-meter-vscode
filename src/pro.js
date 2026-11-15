@@ -6,7 +6,7 @@
 const { createLicense } = require('./license');
 const { withSurface } = require('./reach');
 
-const FREE_TRIES = 3;
+const FREE_TRIES = 1;
 
 /**
  * opts: { vscode, context, sku, product, section, tools: { 'Tool title': 'one line for the panel' }, license?, tries? }
@@ -32,7 +32,7 @@ function createPro({ vscode, context, sku, product, section, tools, license, tri
     return t[feature];
   }
   const note = (feature, n) => {
-    const left = tries - n;
+    const left = Math.max(0, tries - n);
     vscode.window.setStatusBarMessage(`${product}: ${feature} is a Zovo Pro tool. Free try ${n} of ${tries} used${left ? ` (${left} left)` : ', the last one'}.`, 8000);
   };
   const free = { pro: true, async done() { return 0; } };
@@ -55,7 +55,7 @@ function createPro({ vscode, context, sku, product, section, tools, license, tri
         let spent = false;
         return { pro: false, async done() { if (spent) return 0; spent = true; const n = await spend(feature); note(feature, n); return n; } };
       }
-      const ok = await lic.requirePro(feature, withSurface({ detail: tools[feature] || '', triesUsed: tries }));
+      const ok = await lic.requirePro(feature, withSurface({ detail: tools[feature] || '', triesUsed: tries, toolId: feature }));
       return ok ? free : null;
     },
   };
