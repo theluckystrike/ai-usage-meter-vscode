@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3 (2026-11-24)
+
+- New: a 7-day trial of all Pro tools. The Zovo Pro window opens only when you click a Pro tool after its free try. Its first button is "Try all Pro tools for 7 days, free, no card". The setting `zovo.aiusage.trial.enabled` removes the trial button when set to off.
+- Changed: Pro tool links in the dashboard Pro row now show a small PRO mark, and a lock mark after the free try is used.
+- Changed: the Zovo Pro links ("Get Zovo Pro" and "Zovo Pro, USD 19") open the Zovo Pro window in VS Code, with trial first, then card, then GitHub Sponsors.
+- No price change. Free features stay free. Nothing shows when VS Code starts.
+
 ## 0.3.2 (2026-11-15)
 
 - Pro tools now have 1 free try each. Each tool runs fully once. The next use opens the Pro panel after you click the tool.
@@ -16,6 +23,9 @@
 - Zovo Pro tools, 3 free tries each: Export Usage to CSV (one row per day, tool, account, project and model, or per reply) and Usage Report (Markdown, a month or a date range against the period before, by tool, project, model, account and day).
 - When there is no usage in the chosen period, Usage Report says so and opens nothing, and no free try is used (Export Usage to CSV already did this).
 - Everything that was free stays free. Zovo Pro commands in the Command Palette: Pay by card (USD 19), GitHub Sponsors, PayPal and Enter a key. Nothing about Pro shows in the status bar or the dashboard.
+
+Also in 0.3.0:
+
 - "More free viewers" now starts with the Zovo extensions most related to this one. Picking one opens its Marketplace page, where you choose to install it.
 - The README has a "Support Zovo" section with GitHub Sponsors and the developer's GitHub profile, and "More tools by Zovo" lists related extensions.
 - The walkthrough ends with a step that links free Zovo extensions for the files that often come with this one. A link opens the extension page; nothing installs on its own.

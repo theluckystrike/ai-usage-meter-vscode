@@ -57,8 +57,7 @@ In a narrow editor the tiles stack, the chart redraws to fit and wide tables scr
 - Claude Code limits: the percent is as fresh as Claude Code's last check, which happens while you use it. The tooltip says how long ago that was. A window that has already reset shows "reset" instead of an old percent.
 - Codex writes running totals. Each event adds what grew since the one before, so repeated events don't double count. Codex limits come from the newest event that has them.
 - Gemini CLI counts cached tokens inside its input number and thinking tokens apart from output. The meter shows cached tokens as cache read and adds thinking tokens to output, since they're billed as output.
-- The 5-hour block starts at the hour of your first Claude Code message after a break and lasts 5 hours. It's worked out from local timestamps.
-- Days follow your computer's time zone. Records the extension doesn't know and lines that aren't valid JSON are skipped.
+- The 5-hour block starts at the hour of your first Claude Code message after a break and lasts 5 hours, worked out from local timestamps. Days follow your computer's time zone, and records the extension doesn't know or lines that aren't valid JSON are skipped.
 
 ## Cost is an estimate
 

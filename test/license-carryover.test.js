@@ -293,7 +293,7 @@ test('refund line hidden while refund_days is empty, shown with the owner value'
   const a = mk(f, { refundDays: '' });
   assert.doesNotMatch(a.panelDetail('Merge PDFs', { detail: 'x' }), /refund/i);
   const b = mk(f, { refundDays: '30' });
-  assert.match(b.panelDetail('Merge PDFs', { detail: 'x' }), /Not happy\? Full refund within 30 days\. Everything that is free today stays free\./);
+  assert.match(b.panelDetail('Merge PDFs', { detail: 'x' }), /Not happy\? Full refund within 30 days\. Free features stay free\. USD 19 once funds the Pro tools\./);
   const c = mk(f); // no config.js in the factory folder
   assert.doesNotMatch(c.panelDetail('Merge PDFs', { detail: 'x' }), /refund/i);
 });
@@ -351,12 +351,13 @@ test('palette: 5 commands, category "Zovo Pro", the same titles in every product
   const b = paletteCommands('sqliteViewer');
   assert.deepEqual(a.map((c) => c.title), b.map((c) => c.title));
   assert.deepEqual(a.map((c) => c.title), [
-    'Get Zovo Pro (USD 19 once, all 22 Zovo extensions)',
+    'Get Zovo Pro (USD 19 once, all Zovo extensions)',
     'Pay for Zovo Pro with PayPal (USD 19, team of 5 USD 59)',
     'I already paid: unlock with GitHub Sponsors',
     'Enter Zovo Pro license key',
     'Remove Zovo Pro from this editor',
   ]);
   assert.ok(a.every((c) => c.category === 'Zovo Pro'));
+  assert.ok(a.every((c) => !/\d+ Zovo extensions/.test(c.title)), 'CONV2: no count of extensions in a palette title');
   assert.deepEqual(a.map((c) => c.command), ['pdfViewer.getPro', 'pdfViewer.payWithPayPal', 'pdfViewer.unlockWithSponsors', 'pdfViewer.enterLicenseKey', 'pdfViewer.removeLicense']);
 });

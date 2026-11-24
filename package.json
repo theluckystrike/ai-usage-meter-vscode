@@ -2,7 +2,7 @@
   "name": "ai-usage-meter",
   "displayName": "Claude Code Usage, Codex Usage & Gemini CLI Usage Meter",
   "description": "Claude Code usage, Codex usage and Gemini CLI usage in the status bar: tokens, estimated cost and your Claude Code 5-hour and weekly limit, read offline from local files. Codex rate limits and a 30-day dashboard. Not affiliated with Anthropic, OpenAI or Google.",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -117,7 +117,7 @@
       },
       {
         "command": "aiUsageMeter.getPro",
-        "title": "Get Zovo Pro (USD 19 once, all 22 Zovo extensions)",
+        "title": "Get Zovo Pro (USD 19 once, all Zovo extensions)",
         "category": "Zovo Pro"
       },
       {
@@ -127,7 +127,7 @@
       },
       {
         "command": "aiUsageMeter.unlockWithSponsors",
-        "title": "I already paid: unlock with GitHub Sponsors",
+        "title": "I already paid: activate with GitHub Sponsors",
         "category": "Zovo Pro"
       },
       {
@@ -154,6 +154,11 @@
     "configuration": {
       "title": "Claude Code, Codex & Gemini CLI Usage",
       "properties": {
+        "zovo.aiusage.trial.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the button \"Try all Pro tools for 7 days\" in the Zovo Pro window. The window opens only when you click a Pro tool after its free try. Set it to off to remove the trial button. A trial that started stays on until its end."
+        },
         "aiUsageMeter.showClaudeCode": {
           "type": "boolean",
           "default": true,

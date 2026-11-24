@@ -16,7 +16,7 @@
 //   if (await pro.requirePro('Merge PDFs', { detail: '...', triesUsed: 1 })) runIt();
 //
 // Commands (registered when commandPrefix is set; package.json titles from PALETTE, category "Zovo Pro"):
-//   <prefix>.getPro              "Get Zovo Pro (USD 19 once, all 22 Zovo extensions)"
+//   <prefix>.getPro              "Get Zovo Pro (USD 19 once, all Zovo extensions)" (CONV2: no count in the title)
 //   <prefix>.payWithPayPal       "Pay for Zovo Pro with PayPal (USD 19, team of 5 USD 59)"
 //   <prefix>.unlockWithSponsors  "I already paid: unlock with GitHub Sponsors"
 //   <prefix>.enterLicenseKey     "Enter Zovo Pro license key"
@@ -92,7 +92,58 @@
 // proinfo.js and in reach1.js (DEFAULT_TRIES). The texts follow the number: "You used the free try of <tool> on this
 // computer.", "<tool>: 0 of 1 free try used", the info tab's "1 free try left" and the row's "1 free try". A listing
 // that still counts more sets config.js pro_info.triesMax (apply.sh copies triesMax from the proinfo JSON).
+//
+// CONV2 (15 Nov, wave18, FUNNEL3 section 4 items 1 and 4; same rule as HEXPRO3 for Hex):
+// - "Get Zovo Pro" from the viewer's Pro tools row (surface toolbar) and from the status bar Pro tools pick (surface
+//   status) opens the license Worker buy page directly, tagged <install id>_<surface>_<listing>, as the Pro panel's
+//   card button already does (OFFER). Only with the license Worker as card_buy_url (never a direct Stripe link). The
+//   info tab stays for the palette and every other surface (footer, title, ctx, menu, pick, pill, support).
+// - The palette title has no count of extensions: "Get Zovo Pro (USD 19 once, all Zovo extensions)".
+// CONV3 (wave18, 16 Nov 2026, REACH1 picks 2 and 4):
+// - The footer link "Zovo Pro, USD 19" opens the Worker buy page directly too (DIRECT_SURFACES + footer), tagged
+//   <install id>_footer_<listing>. The info tab stays for the palette, the title bar, the Explorer and the tool picks.
+// - A click on a link that passes { surface, direct: true } (the REACH1 result line "See Zovo Pro", surface pick) also
+//   opens the Worker page directly. Other pick rows keep the info tab.
+// - The Pro panel's primary button reads "See Zovo Pro (USD 19 once)" when card_buy_url is the license Worker. It opens
+//   the same Worker page as before (a page that says what Zovo Pro is, not the Stripe page). With a direct Stripe link
+//   the button stays "Pay by card (USD 19)", because that click goes to Stripe.
+// CONV6 (wave18, 17 Nov 2026, CIS T2 and T7; owner request 22:50):
+// - The Pro panel (still only after a click on a Pro tool whose free try is used) has a direct card button first:
+//   "Pay USD 19 by card" opens the license Worker's /pay/zovo-pro (a 302 to the existing USD 19 Payment Link), tagged
+//   <install id>_panel_<listing>. "See details" (was "See Zovo Pro (USD 19 once)") still opens the /buy page as before.
+// - Maker note in the panel: "Free features stay free. USD 19 once funds the Pro tools." (it replaces "Everything that
+//   is free today stays free.") and "You opened N files with <product>." The count is local: noteOpen(uri) keeps short
+//   hashes of the opened files in this extension's globalState (OPENS_KEY). No file name, no network, no telemetry.
 
+// SPON1 (wave18, 18 Nov 2026, SPON1-PANEL): the first sale (USD 19) came through GitHub Sponsors; 0 of 7 real Stripe
+//   checkouts paid. The Pro panel (still only after a click on a Pro tool) now has "Pay with GitHub Sponsors (USD 19
+//   once)" first, "Pay USD 19 by card" second, "See details" third. The Sponsors button opens the license Worker's
+//   /gh/zovo-pro, tagged <install id>_panel_<listing>; the Worker counts the click (like /pay/) and sends a 302 to the
+//   same USD 19 tier (679878) with metadata_src=panel_<listing>. The return message offers "Unlock with GitHub
+//   Sponsors" as before. Same tier, same price.
+// CONV8 (wave18, 20 Nov 2026, CONV7 changes 1 and 3, owner yes): 0 of 8 checkouts that went through the web /buy
+//   page paid; 2 of 2 that went through the in-editor Pro panel paid.
+// - Every Pro badge (the Pro tools row "Get Zovo Pro" link, the status bar pick's "Get Zovo Pro" row, the footer link
+//   "Zovo Pro, USD 19", a viewer's own Pro section link (surface panel) and a { direct: true } link such as the
+//   REACH1 result line) opens the in-editor Pro panel, the same modal as requirePro. It no longer opens the web /buy
+//   page. Only with the license Worker as card_buy_url. The palette, menus, title bar, pill and tool picks keep the
+//   info tab, as before.
+// - Panel order: "Try all Pro tools for 7 days, free, no card" first while no trial ever started, then "Pay USD 19 by
+//   card" (the Worker /pay/, straight to the card page), then "Pay with GitHub Sponsors (USD 19 once)", then See details,
+//   PayPal, Enter a key, Not now. The badge panel tags every link <install id>_<surface>_<listing>.
+// - Card first in the Pro panel of a Pro tool (requirePro) and in the trial-end panel too. Both buttons stay.
+// - A badge click by a paid user shows one message (Pro is on). During a trial the panel has no trial button.
+// - The panel opens only after the click. Nothing on open. No price change, no new tier. Free stays free.
+// CONV8FIX (wave18, 20 Nov 2026, version 2026-11-20.conv8b). The CONV8 order stays (owner yes, CONV7 section 5).
+// - Order of the items given to showInformationMessage: the 7-day trial (only while no trial ever started and the
+//   trial setting is on), "Pay USD 19 by card", "Pay with GitHub Sponsors (USD 19 once)", See details, PayPal, Enter a
+//   key, Not now. The trial-end panel: card, Sponsors, See details, Enter a key. VS Code makes the first item the
+//   primary (blue) button. On Windows it draws the row as given. On macOS and Linux it draws the row in reverse and puts
+//   its own Cancel next to the primary button, so the trial is the blue button on the right and the card button is
+//   left of Cancel. Gates read the order from the primary button (API.md, CONV8FIX).
+// - After a card click (a card button in any panel, payByCard, the buy pick, the info tab), no panel and no buy pick
+//   offers GitHub Sponsors again in this extension: on 19 Nov a buyer paid by card, then again by Sponsors.
+// - vscode://<id>/license with no valid key: one error message (ACTIVATE_ERROR), as /activate. Before: nothing.
 const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
@@ -109,7 +160,212 @@ const PRICE = { one: 19, team: 59, seats: 5 };
 // The public issue form where a PayPal buyer sends the transaction id (owner watches it; the key goes by email).
 const KEY_REQUEST_URL = 'https://github.com/theluckystrike/zovo-plugin-factory/issues/new?template=zovo-pro-key.yml';
 const RETURN_MS = 2 * 60 * 60 * 1000;
-const MODULE_VERSION = '2026-11-15.tries1';
+const MODULE_VERSION = '2026-11-21.reach2'; // TRIAL2-TRIAL CONV8-BADGE CONV8FIX
+
+// TRIAL2 (wave18, 19 Nov 2026, owner 19 Nov 15:10 "scale what works"): the 7-day trial of TRIAL1 (Hex Viewer 0.3.21)
+//   in the shared module, for every listing that uses it. The first card sale came from the Hex trial panel.
+// Rules:
+// - Nothing shows on open. The trial is one more button, first, in the Pro panel: "Try all Pro tools for 7 days, free,
+//   no card". The Pro panel still opens only after a click on a Pro tool whose free try is used. The trial starts
+//   only on a click on that button. No card, no account, no network: the start date (the local date) is kept in this
+//   extension's globalState (TRIAL_STATE_KEY).
+// - In the trial, isPro() is true in this extension only (never in the shared ~/.zovo file): every Pro tool works
+//   and no free try is counted. A status bar item "Pro trial: N days left" shows only while a tab of this
+//   extension's custom editors is active. No notification at any time.
+// - Day 7: the trial ends. Free tries used before the trial stay used. The other Pro tools have their free try. The
+//   next Pro panel is "Your trial ended. USD 19 once keeps every Pro tool." one time. After it, the SPON1 panel
+//   shows as before. Free features, files and saved data are never locked.
+// - Tags: the buy links of the panel with the trial button carry <install id>_trialstart_<listing>, the links of the
+//   end panel <install id>_trialend_<listing>. No telemetry.
+// - Kill switch: the setting zovo.<listing>.trial.enabled (default true). Off: no trial button. A trial that started
+//   runs to its end, so nobody loses days we promised. Off under `node --test` and in fakes without
+//   context.extension unless a test passes { trial: true }, so older product tests keep their panel order.
+// - ZOVO_TRIAL_TODAY=YYYY-MM-DD (gate builds and real-app day tests only) sets the local date.
+const TRIAL_DAYS = 7;
+const TRIAL_STATE_KEY = 'zovo.trial';
+const TRIAL_TODAY_ENV = 'ZOVO_TRIAL_TODAY';
+const TRIAL_LABEL = `Try all Pro tools for ${TRIAL_DAYS} days, free, no card`;
+const TRIAL_ENDED_LINE = 'Your trial ended. USD 19 once keeps every Pro tool.';
+const TRIAL_TAG_START = 'trialstart';
+const TRIAL_TAG_END = 'trialend';
+const TRIAL_TICK_MS = 30 * 60 * 1000;
+const TRIAL_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const trialPad = (n) => String(n).padStart(2, '0');
+/** The local calendar date of a Date as YYYY-MM-DD. */
+function trialLocalDate(d) { return `${d.getFullYear()}-${trialPad(d.getMonth() + 1)}-${trialPad(d.getDate())}`; }
+function trialValidDate(s) {
+  const m = typeof s === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return t.getUTCFullYear() === +m[1] && t.getUTCMonth() === +m[2] - 1 && t.getUTCDate() === +m[3];
+}
+/** Whole calendar days from date a to date b (both YYYY-MM-DD). */
+function trialDaysBetween(a, b) {
+  const [ya, ma, da] = a.split('-').map(Number);
+  const [yb, mb, db] = b.split('-').map(Number);
+  return Math.round((Date.UTC(yb, mb - 1, db) - Date.UTC(ya, ma - 1, da)) / 86400000);
+}
+function trialAddDays(date, n) {
+  const [y, m, d] = date.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return `${t.getUTCFullYear()}-${trialPad(t.getUTCMonth() + 1)}-${trialPad(t.getUTCDate())}`;
+}
+/** 26 Nov 2026 */
+function trialShowDate(date) { const [y, m, d] = date.split('-').map(Number); return `${d} ${TRIAL_MONTHS[m - 1]} ${y}`; }
+/**
+ * The trial state for a start date and today. day = days since the start (0 on the start day). on: day 0 to 6
+ * (day -1 too: 1 day of slack for a time zone change). left: 7 on day 0, 1 on day 6. A clock set back more than
+ * 1 day before the start ends the trial.
+ */
+function trialStateOf(start, today, days = TRIAL_DAYS) {
+  if (!trialValidDate(start) || !trialValidDate(today)) return { started: false, on: false, ended: false, day: null, left: 0, end: '' };
+  const day = trialDaysBetween(start, today);
+  const on = day >= -1 && day < days;
+  return { started: true, on, ended: !on, day, left: on ? days - Math.max(0, day) : 0, end: trialAddDays(start, days) };
+}
+function trialDaysLeftText(left) { return `Pro trial: ${left} ${left === 1 ? 'day' : 'days'} left`; }
+
+/**
+ * o: { vscode, context, listing, product, opt (createLicense option trial: true/false/undefined), env, now () => Date,
+ *      viewTypes (extra viewType strings or RegExps for the status item), opens () => number, onChange () => void }
+ */
+function createTrial(o) {
+  const { vscode, context } = o;
+  const listing = typeof o.listing === 'string' ? o.listing : '';
+  const product = o.product && o.product !== 'this extension' ? o.product : '';
+  const env = o.env || process.env;
+  const nowFn = typeof o.now === 'function' ? o.now : () => new Date();
+  const onChange = typeof o.onChange === 'function' ? o.onChange : () => {};
+  const gs = context && context.globalState;
+  // Off under `node --test` and in fakes without context.extension, unless a test passes { trial: true }.
+  const allowed = o.opt !== undefined ? !!o.opt : !process.env.NODE_TEST_CONTEXT && !!(context && context.extension);
+  // VS Code can return an older globalState copy for a moment after a write (HEXCONV2): the session copy wins.
+  let mem = null;
+  const read = () => {
+    let v = null;
+    try { v = gs && typeof gs.get === 'function' ? gs.get(TRIAL_STATE_KEY) : null; } catch (e) { v = null; }
+    const s = v && typeof v === 'object' ? v : {};
+    return mem ? { ...s, ...mem } : { ...s };
+  };
+  // The session copy changes at once. The globalState write goes on in the background, so no panel and no tool waits
+  // for the storage flush (in VS Code it can take seconds).
+  const write = async (patch) => {
+    mem = { ...read(), ...patch };
+    try { if (gs && typeof gs.update === 'function') Promise.resolve(gs.update(TRIAL_STATE_KEY, mem)).catch(() => {}); } catch (e) { /* the session copy still holds it */ }
+  };
+  function today() {
+    const t = env && env[TRIAL_TODAY_ENV];
+    return trialValidDate(t) ? t : trialLocalDate(nowFn());
+  }
+  const settingSection = listing ? `zovo.${listing}.trial` : '';
+  function enabled() {
+    if (!allowed || !listing) return false;
+    try {
+      const c = vscode.workspace && typeof vscode.workspace.getConfiguration === 'function' ? vscode.workspace.getConfiguration(settingSection) : null;
+      return !c || typeof c.get !== 'function' ? true : c.get('enabled', true) !== false;
+    } catch (e) { return true; }
+  }
+  const status = () => (allowed ? trialStateOf(read().start, today()) : trialStateOf('', ''));
+  const on = () => status().on;
+  /** The trial button can show: allowed, setting on, never started. */
+  function offerable() { return enabled() && !trialValidDate(read().start); }
+  /** The end panel is due: the trial ended and its panel has not shown yet. */
+  function endPending() { const s = status(); return s.started && s.ended && !read().endShown; }
+  async function markEndShown() { await write({ endShown: true }); }
+
+  function makerLine() {
+    let n = 0;
+    try { n = typeof o.opens === 'function' ? Math.floor(Number(o.opens()) || 0) : 0; } catch (e) { n = 0; }
+    const opened = n > 0 && product ? ` You opened ${n.toLocaleString('en-US')} ${n === 1 ? 'file' : 'files'} with ${product}. Only this computer keeps that count.` : '';
+    return `Free features stay free. USD 19 once funds the Pro tools.${opened}`;
+  }
+  /** The first paragraph of the Pro panel when the trial button shows. */
+  function offerLine() {
+    const end = trialShowDate(trialAddDays(today(), TRIAL_DAYS));
+    const of = product ? ` of ${product}` : '';
+    return `Try all Pro tools${of} for ${TRIAL_DAYS} days, free. No card and no account. The trial starts only when you click its button. It ends on its own on ${end}. After it, each Pro tool you did not use before has its free try again.`;
+  }
+  /** The text of the end panel. */
+  function endedDetail(feature) {
+    const s = status();
+    const of = product ? ` of the ${product} Pro tools` : ' of the Pro tools';
+    const f = typeof feature === 'string' && feature ? feature : 'this Pro tool';
+    return [
+      `Your ${TRIAL_DAYS}-day trial${of} ended on ${trialShowDate(s.end)}. You already used the free try of ${f}. Each Pro tool you did not use before the trial has its free try. Your files and free features keep working.`,
+      makerLine(),
+    ].join('\n\n');
+  }
+
+  // ---- status bar: "Pro trial: N days left", only while a tab of this extension's custom editors is active ----
+  let item = null;
+  let subs = [];
+  const viewTypes = (() => {
+    const out = [];
+    try {
+      const ce = context && context.extension && context.extension.packageJSON && context.extension.packageJSON.contributes && context.extension.packageJSON.contributes.customEditors;
+      if (Array.isArray(ce)) for (const e of ce) if (e && typeof e.viewType === 'string') out.push(e.viewType);
+    } catch (e) { /* no custom editors */ }
+    if (Array.isArray(o.viewTypes)) out.push(...o.viewTypes.filter((v) => typeof v === 'string' || v instanceof RegExp));
+    return out;
+  })();
+  const ourTab = (tab) => {
+    const vt = tab && tab.input && typeof tab.input.viewType === 'string' ? tab.input.viewType : '';
+    return !!vt && viewTypes.some((v) => (v instanceof RegExp ? v.test(vt) : vt === v || vt.endsWith(`-${v}`)));
+  };
+  function ourActive() {
+    try { const g = vscode.window.tabGroups.activeTabGroup; return ourTab(g && g.activeTab); } catch (e) { return false; }
+  }
+  let lastOn = null;
+  function tick() {
+    const s = status();
+    if (lastOn !== null && s.on !== lastOn) { try { onChange(); } catch (e) { /* listener error */ } }
+    lastOn = s.on;
+    if (!s.on) { if (item) item.hide(); return; }
+    register();
+    if (!item) return;
+    try {
+      if (!ourActive()) { item.hide(); return; }
+      item.text = `$(clock) ${trialDaysLeftText(s.left)}`;
+      item.tooltip = `Every Pro tool${product ? ` of ${product}` : ''} works until ${trialShowDate(s.end)}. Then each Pro tool you did not use before has its free try again.`;
+      item.show();
+    } catch (e) { /* the item is optional */ }
+  }
+  // Only while a trial runs: one status item, tab listeners and a 30-minute date check. Nothing before a start.
+  function register() {
+    if (subs.length || !viewTypes.length) return;
+    const w = vscode.window;
+    try {
+      if (w && typeof w.createStatusBarItem === 'function') {
+        item = w.createStatusBarItem(listing ? `zovo.${listing}.trial` : 'zovo.trial', vscode.StatusBarAlignment ? vscode.StatusBarAlignment.Right : 2, 99);
+        item.name = `${product || 'Zovo'} Pro trial`;
+        subs.push(item);
+      }
+      const tg = w && w.tabGroups;
+      if (tg && typeof tg.onDidChangeTabs === 'function') subs.push(tg.onDidChangeTabs(() => tick()));
+      if (tg && typeof tg.onDidChangeTabGroups === 'function') subs.push(tg.onDidChangeTabGroups(() => tick()));
+      const t = setInterval(tick, TRIAL_TICK_MS);
+      if (t && typeof t.unref === 'function') t.unref();
+      subs.push({ dispose: () => clearInterval(t) });
+    } catch (e) { /* never stop the extension because of the trial */ }
+    if (context && Array.isArray(context.subscriptions)) context.subscriptions.push(...subs);
+  }
+
+  async function start() {
+    if (!offerable()) return false;
+    await write({ start: today(), at: nowFn().getTime() });
+    lastOn = null;
+    tick();
+    lastOn = status().on;
+    return true;
+  }
+  // At activation: the status item and the date check only when a trial runs.
+  if (allowed && status().on) { try { tick(); } catch (e) { /* optional */ } }
+
+  return {
+    on, status, today, enabled, offerable, endPending, markEndShown, start, offerLine, endedDetail, makerLine, tick,
+    read, settingSection, get item() { return item; }, viewTypes,
+  };
+}
 const BRAND = 'Zovo Pro';
 // Zovo VS Code listings with Pro tools (F, XSELL2 gallery read 2026-11-10 05:46). config.js pro_extensions overrides.
 const PRO_EXTENSIONS = 22;
@@ -118,6 +374,23 @@ const BUY_LABEL = `Get Zovo Pro, USD ${PRICE.one}`;
 const CARD_LABEL = 'Pay by card';
 // CARD1: the Stripe card rail (funding.json card_buy_url). Only our license Worker or a Stripe Payment Link.
 const CARD_BUY_LABEL = `Pay by card (USD ${PRICE.one})`;
+// CONV3: the panel's primary button when the card link is the license Worker (its page comes before Stripe).
+const SEE_PRO_LABEL = 'See details'; // CONV6: was `See Zovo Pro (USD 19 once)`; the card button now comes first
+// CONV6 (T2): the direct card button of the Pro panel (the license Worker /pay/ link = the USD 19 Payment Link).
+const PANEL_CARD_LABEL = `Pay USD ${PRICE.one} by card`;
+// SPON1: the GitHub Sponsors button of the Pro panel (first). The license Worker /gh/ link = the USD 19 tier.
+const PANEL_SPONSORS_LABEL = `Pay with GitHub Sponsors (USD ${PRICE.one} once)`;
+// CONV8FIX: the globalState key of the last card click (no Sponsors button after it).
+const CARD_CLICK_KEY = 'zovo.cardClick';
+// CONV6 (T7): the maker note, and the local count of the files opened with the viewer.
+const MAKER_LINE = `Free features stay free. USD ${PRICE.one} once funds the Pro tools.`;
+const OPENS_KEY = 'zovo.opens';
+const OPENS_KEEP = 2000; // short hashes kept to count each file once (about 26 KB at most)
+function opensLine(n, product) {
+  const c = Math.floor(Number(n) || 0);
+  if (c < 1 || !product) return '';
+  return `You opened ${c.toLocaleString('en-US')} ${c === 1 ? 'file' : 'files'} with ${product}. Only this computer keeps that count.`;
+}
 const SPONSORS_BUY_LABEL = 'Get Zovo Pro with GitHub Sponsors';
 const ENTER_KEY_LABEL = 'Enter a key';
 const CARD_BUY_RE = /^https:\/\/(license(-test)?\.zovo\.one\/buy\/[a-z0-9][a-z0-9-]{1,40}|buy\.stripe\.com\/[A-Za-z0-9_]{4,80})$/;
@@ -152,12 +425,36 @@ const REF_RE = /^[A-Za-z0-9_-]{1,199}$/;
 // OFFER (WHY1 copy section B). No count of extensions: "every Zovo extension".
 const VALUE_LINE = `One key turns on Pro in every Zovo extension, for life. USD ${PRICE.one} once.`;
 const SELLER_LINE = 'The card page shows BeLikeNative, our payments account.';
+// REACH2: the trust line of the 3 Pro panels. The refund part only while /buy shows the 14-day refund line (F 21 Nov).
+const TRUST_BASE = 'Pay once. Key works offline, no account.';
+const TRUST_REFUND = '14-day refund.';
+const TRUST_LINE = `${TRUST_BASE} ${TRUST_REFUND}`;
+// REACH2: the time of the last Pro panel (globalState). The rating module reads it: no rating ask after a Pro panel.
+const PRO_PANEL_KEY = 'zovo.proPanel';
 const NOT_NOW_LABEL = 'Not now (tell us why)';
 // TRIES1 (15 Nov, owner decision 09:40): 1 free try per Pro tool (was 3). config.js pro_info.triesMax overrides it
 // for a listing that still counts more.
 const TRIES_MAX = proinfo.TRIES_MAX;
 const ACTIVATE_ERROR = 'This link has no valid Zovo Pro key. Use Copy key on the license page.';
 const WORKER_BUY_RE = /^https:\/\/license(-test)?\.zovo\.one\/buy\//;
+// SPON1: the Worker's /gh/<sku> for a /buy/<sku> card link ('' for any other link).
+function ghUrlOf(cardBuyUrl) {
+  return WORKER_BUY_RE.test(cardBuyUrl || '') ? cardBuyUrl.replace('.zovo.one/buy/', '.zovo.one/gh/') : '';
+}
+// CONV6: the Worker's /pay/<sku> for a /buy/<sku> card link ('' for any other link).
+function payUrlOf(cardBuyUrl) {
+  return WORKER_BUY_RE.test(cardBuyUrl || '') ? cardBuyUrl.replace('.zovo.one/buy/', '.zovo.one/pay/') : '';
+}
+// CONV2: clicks on these surfaces skip the info tab and open the Worker buy page (it shows the same facts).
+// CONV3: + footer (REACH1 pick 4).
+const DIRECT_SURFACES = ['toolbar', 'status', 'footer'];
+// CONV8: clicks on these surfaces (and { direct: true } links) open the in-editor Pro panel (badgePanel), not /buy.
+const BADGE_SURFACES = ['toolbar', 'status', 'footer', 'panel'];
+// CONV3: true for a click argument that asks for the Worker page directly ({ surface, direct: true } or [{ ... }]).
+function directOf(arg) {
+  const a = Array.isArray(arg) ? arg[0] : arg;
+  return !!(a && typeof a === 'object' && !a.scheme && a.direct === true);
+}
 // "0 of 1 free try used" ("2 of 3 free tries used" with 3); all used: "You used the free try of <tool> on this
 // computer." ("You used the 3 free tries of <tool> ..." with 3).
 const triesWord = (max) => (max === 1 ? 'try' : 'tries');
@@ -193,7 +490,11 @@ function surfaceOf(arg, fallback = 'palette') {
     return SURFACES.includes(w) ? w : '';
   };
   if (typeof arg === 'string') return pick(arg) || fallback;
-  if (Array.isArray(arg)) return arg.length && arg[0] && typeof arg[0] === 'object' && typeof arg[0].scheme === 'string' ? 'menu' : (typeof arg[0] === 'string' ? pick(arg[0]) || fallback : fallback);
+  if (Array.isArray(arg)) {
+    if (arg.length && arg[0] && typeof arg[0] === 'object' && typeof arg[0].scheme === 'string') return 'menu';
+    if (arg.length && arg[0] && typeof arg[0] === 'object' && typeof arg[0].surface === 'string') return pick(arg[0].surface) || fallback; // CONV2: [{ surface }]
+    return typeof arg[0] === 'string' ? pick(arg[0]) || fallback : fallback;
+  }
   if (arg && typeof arg === 'object') {
     if (typeof arg.surface === 'string') return pick(arg.surface) || fallback;
     if (typeof arg.scheme === 'string' && (typeof arg.path === 'string' || typeof arg.fsPath === 'string')) return 'menu';
@@ -204,10 +505,12 @@ const CARRY_KEY = 'zovo.carryover.asked';
 const SHARED_ENV = 'ZOVO_PRO_FILE';
 const SHARED_MAX_BYTES = 64 * 1024;
 
-// The 5 palette commands, the same titles in every product (CONV3 fix 6). n = Zovo extensions with Pro.
+// The 5 palette commands, the same titles in every product (CONV3 fix 6). CONV2: no count of extensions in the title
+// (n is kept for callers; OFFER2's no-count rule).
+// eslint-disable-next-line no-unused-vars
 function paletteCommands(prefix, n = PRO_EXTENSIONS) {
   return [
-    { command: `${prefix}.getPro`, title: `Get Zovo Pro (USD ${PRICE.one} once, all ${n} Zovo extensions)`, category: CATEGORY },
+    { command: `${prefix}.getPro`, title: `Get Zovo Pro (USD ${PRICE.one} once, all Zovo extensions)`, category: CATEGORY },
     { command: `${prefix}.payWithPayPal`, title: `Pay for Zovo Pro with PayPal (USD ${PRICE.one}, team of ${PRICE.seats} USD ${PRICE.team})`, category: CATEGORY },
     { command: `${prefix}.unlockWithSponsors`, title: 'I already paid: unlock with GitHub Sponsors', category: CATEGORY },
     { command: `${prefix}.enterLicenseKey`, title: 'Enter Zovo Pro license key', category: CATEGORY },
@@ -412,6 +715,7 @@ function createLicense(o) {
   const cfg = loadConfig();
   const pick1 = (opt, key) => (opt !== undefined ? str(opt) : str(cfg[key]));
   const refundDays = pick1(o.refundDays, 'refund_days');
+  const trustLine = (o.trustRefund === false || cfg.trust_refund === false) ? TRUST_BASE : TRUST_LINE; // REACH2
   const gumroadPro = pick1(o.gumroadPro, 'gumroad_pro');
   const gumroadUrl = pick1(o.gumroadUrl, 'gumroad_pro_url');
   const cardBuyRaw = pick1(o.cardBuyUrl, 'card_buy_url');
@@ -449,6 +753,31 @@ function createLicense(o) {
   const cardUrl = gumroadRail && /^https:\/\/[A-Za-z0-9.-]*gumroad\.com\//.test(gumroadUrl) ? gumroadUrl : '';
   const sponsorsRail = () => byId('github-sponsors');
   const onSponsors = () => paymentUrl === SPONSORS_ONE_TIME || /^https:\/\/github\.com\/sponsors\//.test(paymentUrl);
+  // CONV8FIX: a card click in this extension (local only, globalState zovo.cardClick). The session copy wins over a
+  // lagging globalState read. After it, no panel and no buy pick offers GitHub Sponsors (no second payment).
+  let cardMem = null;
+  function cardClicked() {
+    if (cardMem) return true;
+    let v = null;
+    try { v = context && context.globalState && typeof context.globalState.get === 'function' ? context.globalState.get(CARD_CLICK_KEY) : null; } catch (e) { v = null; }
+    return !!(v && typeof v === 'object' && Number.isFinite(v.at));
+  }
+  // REACH2: a Pro panel showed now (session copy + globalState, not awaited). Products call api.notePanel() for their own panels.
+  let panelMem = 0;
+  function notePanel() {
+    panelMem = Date.now();
+    try { if (context && context.globalState && typeof context.globalState.update === 'function') Promise.resolve(context.globalState.update(PRO_PANEL_KEY, { at: panelMem })).catch(() => {}); } catch (e) { /* the session copy still holds it */ }
+  }
+  function lastPanelAt() {
+    let v = null;
+    try { v = context && context.globalState && typeof context.globalState.get === 'function' ? context.globalState.get(PRO_PANEL_KEY) : null; } catch (e) { v = null; }
+    return Math.max(panelMem, v && Number.isFinite(v.at) ? v.at : 0);
+  }
+  function noteCardClick() {
+    cardMem = { at: Date.now() };
+    try { if (context && context.globalState && typeof context.globalState.update === 'function') Promise.resolve(context.globalState.update(CARD_CLICK_KEY, cardMem)).catch(() => {}); } catch (e) { /* the session copy still holds it */ }
+  }
+  const sponsorsOffered = () => !!paymentUrl && onSponsors() && !cardClicked();
   const listeners = new Set();
   let last = null;
   // OFFER: pause before the card return message (0 under node --test unless a test sets it).
@@ -467,8 +796,16 @@ function createLicense(o) {
   function buttons() {
     const out = [];
     if (cardBuyUrl) {
-      out.push(CARD_BUY_LABEL);
-      if (paymentUrl) out.push(onSponsors() ? SPONSORS_BUY_LABEL : BUY_LABEL);
+      if (WORKER_BUY_RE.test(cardBuyUrl)) {
+        // CONV8: the card button (CONV6) first, then GitHub Sponsors (SPON1), then See details (the /buy page)
+        out.push(PANEL_CARD_LABEL);
+        if (sponsorsOffered()) out.push(PANEL_SPONSORS_LABEL); // CONV8FIX: not after a card click
+        out.push(SEE_PRO_LABEL);
+        if (paymentUrl && !onSponsors()) out.push(BUY_LABEL);
+      } else {
+        out.push(CARD_BUY_LABEL); // a direct Stripe link: that button already goes to the card page
+        if (paymentUrl && !(onSponsors() && cardClicked())) out.push(onSponsors() ? SPONSORS_BUY_LABEL : BUY_LABEL); // CONV8FIX
+      }
       if (paypalUrl) out.push(PAYPAL_LABEL);
       out.push(ENTER_KEY_LABEL);
       if (WORKER_BUY_RE.test(cardBuyUrl)) out.push(NOT_NOW_LABEL); // OFFER: the Worker page records the reason
@@ -481,7 +818,11 @@ function createLicense(o) {
     return out;
   }
 
-  const isPro = (s) => rails.some((r) => { try { return r.isPro(s || sku); } catch (e) { return false; } });
+  const paidPro = (s) => rails.some((r) => { try { return r.isPro(s || sku); } catch (e) { return false; } });
+  // TRIAL2: a running 7-day trial counts as Pro in this extension only (never in the shared ~/.zovo file).
+  const trial = createTrial({ vscode, context, listing, product, opt: o.trial, env: o.env, now: o.trialNow, viewTypes: o.trialViewTypes,
+    opens: () => (typeof opensCount === 'function' ? opensCount() : 0), onChange: () => changed() });
+  const isPro = (s) => paidPro(s) || trial.on();
   function changed() {
     const now = isPro();
     if (now === last) return;
@@ -499,6 +840,32 @@ function createLicense(o) {
     return id;
   }
 
+  // CONV6 (T7): the count of the files opened with this viewer. Local only: short hashes of the file URIs in this
+  // extension's globalState; the session copy wins over a lagging globalState read (counts never go down).
+  let opensMem = null;
+  function opensState() {
+    let s = null;
+    try { s = context && context.globalState && context.globalState.get(OPENS_KEY); } catch (e) { s = null; }
+    const st = s && typeof s === 'object' ? s : {};
+    const h = Array.isArray(st.h) ? st.h.filter((x) => typeof x === 'string' && /^[0-9a-f]{12}$/.test(x)) : [];
+    const n = Math.max(Math.floor(Number(st.n) || 0), h.length);
+    if (!opensMem) opensMem = { n, h };
+    else if (n > opensMem.n) opensMem = { n, h: Array.from(new Set([...opensMem.h, ...h])).slice(-OPENS_KEEP) };
+    return opensMem;
+  }
+  function opensCount() { return opensState().n; }
+  function noteOpen(uri) {
+    let key = '';
+    try { key = uri ? String(typeof uri === 'string' ? uri : (uri.toString ? uri.toString() : uri.fsPath || uri.path || '')) : ''; } catch (e) { key = ''; }
+    const st = opensState();
+    if (!key) return st.n;
+    const h = crypto.createHash('sha256').update(key).digest('hex').slice(0, 12);
+    if (st.h.includes(h)) return st.n;
+    opensMem = { n: st.n + 1, h: [...st.h, h].slice(-OPENS_KEEP) };
+    try { Promise.resolve(context.globalState.update(OPENS_KEY, { n: opensMem.n, h: opensMem.h })).catch(() => {}); } catch (e) { /* the count is optional */ }
+    return opensMem.n;
+  }
+
   const open = (url) => vscode.env.openExternal(vscode.Uri.parse(url, true));
   const info = (...a) => vscode.window.showInformationMessage(...a);
 
@@ -510,7 +877,7 @@ function createLicense(o) {
     price: PRICE,
     cardOn: () => !!cardBuyUrl,
     trust: () => (cardBuyUrl ? trustHint(cardBuyUrl) : ''),
-    onCard: (surface) => payByCard(surface),
+    onCard: (surface) => payByCard(surface), // CONV8FIX: payByCard marks the card click
     onOther: (surface) => buyPick(surface, { other: true }),
   });
   const infoOn = () => !!cardBuyUrl && proInfoCfg !== false && infoPanel.available();
@@ -520,6 +887,11 @@ function createLicense(o) {
   async function getPro(arg) {
     if (!cardBuyUrl) return openPayment();
     const surface = surfaceOf(arg, 'palette');
+    // CONV8: a Pro badge opens the in-editor Pro panel (trial first, then the direct card button), not the /buy page.
+    if ((BADGE_SURFACES.includes(surface) || directOf(arg)) && WORKER_BUY_RE.test(cardBuyUrl)) return badgePanel(surface);
+    // CONV2: the Pro tools row and the status bar pick go straight to the Worker page (it says what the tab says).
+    // CONV3: + footer, and a link that passes { direct: true } (the REACH1 result line, surface pick).
+    if ((DIRECT_SURFACES.includes(surface) || directOf(arg)) && WORKER_BUY_RE.test(cardBuyUrl)) return payByCard(surface);
     if (infoOn()) { infoPanel.show({ surface }); return false; } // PROINFO: say what they buy before the browser
     return buyPick(surface);
   }
@@ -530,14 +902,14 @@ function createLicense(o) {
   // other: the info panel's "Other ways" button: no single-seat card row (the panel has it), plus the team card row.
   async function buyPick(surface, { other = false } = {}) {
     const items = other ? [] : [{ label: PICK_CARD, description: 'your key shows on the next page', id: 'card' }];
-    if (paymentUrl) items.push(onSponsors() ? { label: PICK_SPONSORS, description: `USD ${PRICE.one} once, needs a GitHub account`, id: 'sponsors' } : { label: BUY_LABEL, id: 'sponsors' });
+    if (paymentUrl && !(onSponsors() && cardClicked())) items.push(onSponsors() ? { label: PICK_SPONSORS, description: `USD ${PRICE.one} once, needs a GitHub account`, id: 'sponsors' } : { label: BUY_LABEL, id: 'sponsors' });
     if (paypalUrl) items.push({ label: PICK_PAYPAL, description: `USD ${PRICE.one}, the key comes by email`, id: 'paypal' });
     if (other && teamBuyUrl()) items.push({ label: PICK_TEAM, description: `${PRICE.seats} seats, by card, the key shows on the next page`, id: 'team' });
     items.push({ label: PICK_KEY, description: 'I already paid', id: 'key' });
     const pick = await vscode.window.showQuickPick(items, { title: PICK_TITLE, placeHolder: trustHint(cardBuyUrl) });
     if (!pick) return false; // Escape: nothing opens
     if (pick.id === 'card') return payByCard(surface);
-    if (pick.id === 'team') { await openArmed(cardRef(teamBuyUrl(), surface), 'card'); return false; }
+    if (pick.id === 'team') { noteCardClick(); await openArmed(cardRef(teamBuyUrl(), surface), 'card'); return false; } // CONV8FIX
     if (pick.id === 'sponsors') { await openPayment(); return false; }
     if (pick.id === 'paypal') return payWithPayPal();
     if (pick.id === 'key') return !!(await enterKey()).pro && isPro();
@@ -581,8 +953,12 @@ function createLicense(o) {
     const sep = cardBuyUrl.includes('?') ? '&' : '?';
     return `${cardBuyUrl}${sep}nn=1&ref=${encodeURIComponent(cardTag(surface))}${langQuery(cardBuyUrl)}`;
   }
-  async function payByCard(arg) {
+  // CONV8FIX: payByCard is a card click (no Sponsors button after it). openCard(arg) without the mark is the See details
+  // button of the tool panel (the same /buy page).
+  async function payByCard(arg) { return openCard(arg, true); }
+  async function openCard(arg, card = false) {
     if (cardBuyUrl) {
+      if (card) noteCardClick();
       await openArmed(cardRef(cardBuyUrl, surfaceOf(arg, 'palette')), 'card');
       return false;
     }
@@ -591,6 +967,7 @@ function createLicense(o) {
       return false;
     }
     const sep = cardUrl.includes('?') ? '&' : '?';
+    if (card) noteCardClick(); // CONV8FIX
     await openArmed(`${cardUrl}${sep}wanted=true`, 'gumroad');
     return false;
   }
@@ -836,7 +1213,7 @@ function createLicense(o) {
       .map((t) => ({ title: t.title, used: max - t.left }));
   }
 
-  // The panel text (CONV3 fix 4). detail: string, or { detail, triesUsed, tools, toolId }.
+  // The panel text (CONV3 fix 4). detail: string, or { detail, triesUsed, tools, toolId, value (CONV3 wave18) }.
   // OFFER: value line first; the clicked tool's tries; the other tools' tries (or their names); free stays free; the
   // other installed Zovo extensions; the trust line and the seller line last (card rail only).
   function panelDetail(feature, d) {
@@ -846,7 +1223,10 @@ function createLicense(o) {
     const parts = [];
     if (full) parts.push(VALUE_LINE);
     const head = [];
-    if (Number.isInteger(opt.triesUsed) && opt.triesUsed > 0) head.push(triesUsedLine(opt.triesUsed, feature, proinfo.triesMaxOf(proInfoCfg)));
+    // CONV3: { value } (the REACH1 value line that names the tool and the file of the free try) takes the place of the
+    // "You used the free try of <tool> on this computer." line.
+    if (typeof opt.value === 'string' && opt.value.trim()) head.push(opt.value.trim().slice(0, 400));
+    else if (Number.isInteger(opt.triesUsed) && opt.triesUsed > 0) head.push(triesUsedLine(opt.triesUsed, feature, proinfo.triesMaxOf(proInfoCfg)));
     if (opt.detail) head.push(opt.detail);
     if (head.length) parts.push(head.join('\n'));
     if (full) {
@@ -858,20 +1238,103 @@ function createLicense(o) {
         const listed = proinfo.toolsWithTries(proInfoCfg, null, []).map((t) => t.title.toLowerCase());
         const f = String(feature || '').toLowerCase();
         const rest = proTools.filter((t) => { const a = t.toLowerCase(); return a !== f && !listed.some((b) => a.startsWith(b) || b.startsWith(a)); });
-        parts.push(`${rest.length ? `It also turns on ${namesList(rest, rest.length)} here. ` : ''}${refund}Everything that is free today stays free.`);
+        parts.push(`${rest.length ? `It also turns on ${namesList(rest, rest.length)} here. ` : ''}${refund}${MAKER_LINE}`); // CONV6
       } else {
         const others = (Array.isArray(opt.tools) ? opt.tools : proTools).filter((t) => t && t !== feature);
         const here = others.length ? `It also turns on ${namesList(others, others.length)} here. ` : '';
-        parts.push(`${here}${refund}Everything that is free today stays free.`);
+        parts.push(`${here}${refund}${MAKER_LINE}`); // CONV6
       }
     }
+    if (full) { const ol = opensLine(opensCount(), product === 'this extension' ? '' : product); if (ol) parts[parts.length - 1] += ` ${ol}`; } // CONV6
     const mine = zovoTools(vscode, selfId).filter((t) => t.proPrefix).map((t) => t.name);
     if (mine.length) parts.push(`${label} also turns on Pro tools in the Zovo extensions you already have: ${namesList(mine)}.`);
     const tail = [];
+    if (cardBuyUrl && full) tail.push(trustLine); // REACH2
     if (cardBuyUrl && trustHint(cardBuyUrl)) tail.push(trustHint(cardBuyUrl)); // CARD2
     if (cardBuyUrl && full) tail.push(SELLER_LINE); // OFFER: last, right above the buttons
     if (tail.length) parts.push(tail.join('\n'));
     return parts.join('\n\n');
+  }
+
+  // TRIAL2: the one panel after the trial ended (the next Pro panel). CONV8: card first, Sponsors, See details, Enter a
+  // key. Links carry <install id>_trialend_<listing>.
+  async function trialEnded(feature) {
+    await trial.markEndShown();
+    const gh = ghUrlOf(cardBuyUrl);
+    const pay = payUrlOf(cardBuyUrl);
+    const btns = [];
+    if (pay) btns.push(PANEL_CARD_LABEL);
+    if (gh && sponsorsOffered()) btns.push(PANEL_SPONSORS_LABEL); // CONV8FIX: not after a card click
+    if (cardBuyUrl && WORKER_BUY_RE.test(cardBuyUrl)) btns.push(SEE_PRO_LABEL);
+    btns.push(ENTER_KEY_LABEL);
+    notePanel(); // REACH2
+    const pick = await info(TRIAL_ENDED_LINE, { modal: true, detail: `${trial.endedDetail(feature)}\n\n${trustLine}` }, ...btns);
+    if (!pick) return false;
+    if (pick === PANEL_SPONSORS_LABEL) { await openArmed(cardRef(gh, TRIAL_TAG_END), sponsorsRail() ? 'sponsors' : ''); return false; }
+    if (pick === PANEL_CARD_LABEL) { noteCardClick(); await openArmed(cardRef(pay, TRIAL_TAG_END), 'card'); return false; }
+    if (pick === SEE_PRO_LABEL) { await openArmed(cardRef(cardBuyUrl, TRIAL_TAG_END), 'card'); return false; }
+    if (pick === ENTER_KEY_LABEL) return !!(await enterKey()).pro && isPro();
+    return false;
+  }
+
+  // CONV8: the Pro panel of a Pro badge click (getPro on a BADGE_SURFACES surface). The same modal as requirePro, with
+  // no tool name: the Pro tools of this listing, the trial button first while no trial ever started, then the card
+  // button. Every link carries <install id>_<surface>_<listing>. Returns true when Pro is on after the click.
+  function badgeTitle() {
+    return product === 'this extension' ? `The Pro tools are part of ${label}.` : `The Pro tools of ${product} are part of ${label}.`;
+  }
+  function badgeDetail(offer) {
+    const parts = [];
+    const st = trial.status();
+    if (offer) parts.push(trial.offerLine());
+    else if (st.on) parts.push(`Your Pro trial runs until ${trialShowDate(st.end)}. USD ${PRICE.one} once keeps every Pro tool after it.`);
+    else if (st.started && st.ended) parts.push(`Your ${TRIAL_DAYS}-day trial ended on ${trialShowDate(st.end)}. Your files and free features keep working.`);
+    parts.push(VALUE_LINE);
+    const tried = otherToolsTried('', '');
+    const max = proinfo.triesMaxOf(proInfoCfg);
+    if (tried.length && !st.on) parts.push([`Pro tools in ${product}:`, ...tried.map((t) => `${t.title}: ${triesCount(t.used, max)}`)].join('\n'));
+    else if (proTools.length) parts.push(`Pro tools in ${product}: ${namesList(proTools, proTools.length)}.`);
+    parts.push(trial.makerLine());
+    const mine = zovoTools(vscode, selfId).filter((t) => t.proPrefix).map((t) => t.name);
+    if (mine.length) parts.push(`${label} also turns on Pro tools in the Zovo extensions you already have: ${namesList(mine)}.`);
+    const tail = [trustLine]; // REACH2
+    if (trustHint(cardBuyUrl)) tail.push(trustHint(cardBuyUrl));
+    tail.push(SELLER_LINE);
+    parts.push(tail.join('\n'));
+    return parts.join('\n\n');
+  }
+  async function badgePanel(surface) {
+    if (!isPro() && sharedRail) { await sharedRail.reload(false); changed(); }
+    if (paidPro()) {
+      await info(`${label} is on in ${product === 'this extension' ? 'this editor' : product}. Every Pro tool works.`);
+      return true;
+    }
+    const offer = trial.offerable();
+    const btns = offer ? [TRIAL_LABEL, ...buttons()] : buttons();
+    const renew = keyRail.renewUrl();
+    if (renew) btns.push('Renew page');
+    notePanel(); // REACH2
+    const pick = await info(badgeTitle(), { modal: true, detail: badgeDetail(offer) }, ...btns);
+    if (!pick) return false;
+    if (pick === TRIAL_LABEL) {
+      const ok = await trial.start();
+      last = null; changed();
+      if (ok) {
+        const st = trial.status();
+        // One message after the click (not awaited: the message stays until the user closes it).
+        Promise.resolve(info(`Pro trial on. Every Pro tool${product !== 'this extension' ? ` of ${product}` : ''} works until ${trialShowDate(st.end)}.`)).catch(() => {});
+      }
+      return isPro();
+    }
+    if (pick === PANEL_CARD_LABEL && payUrlOf(cardBuyUrl)) { noteCardClick(); await openArmed(cardRef(payUrlOf(cardBuyUrl), surface), 'card'); return false; }
+    if (pick === PANEL_SPONSORS_LABEL && ghUrlOf(cardBuyUrl)) { await openArmed(cardRef(ghUrlOf(cardBuyUrl), surface), sponsorsRail() ? 'sponsors' : ''); return false; }
+    if (pick === SEE_PRO_LABEL) { await openArmed(cardRef(cardBuyUrl, surface), 'card'); return false; }
+    if (pick === BUY_LABEL || pick === SPONSORS_BUY_LABEL) { await openPayment(); return false; }
+    if (pick === NOT_NOW_LABEL) { const u = notNowUrl(surface); if (u) await open(u); return false; }
+    if (pick === ENTER_KEY_LABEL) return !!(await enterKey()).pro && isPro();
+    if (pick === PAYPAL_LABEL) return payWithPayPal();
+    if (pick === 'Renew page') { await open(renew); return false; }
+    return false;
   }
 
   // For a Pro action the user started: true when unlocked. Otherwise one modal (user-started, so allowed by the
@@ -883,14 +1346,28 @@ function createLicense(o) {
       for (const r of rails) if (typeof r.refresh === 'function') r.refresh().catch(() => {}); // due monthly recheck only
       return true;
     }
-    const btns = buttons();
+    // TRIAL2: the end panel one time after a trial ended. The trial button first while no trial ever started; the
+    // buy links of that panel carry _trialstart_<listing> in place of _panel_<listing>.
+    if (trial.endPending()) return trialEnded(feature);
+    const offer = trial.offerable();
+    const ps = offer ? TRIAL_TAG_START : 'panel';
+    const btns = offer ? [TRIAL_LABEL, ...buttons()] : buttons();
     const renew = keyRail.renewUrl();
     if (renew) btns.push('Renew page');
-    const pick = await info(`${feature} is part of ${label}.`, { modal: true, detail: panelDetail(feature, detail) }, ...btns);
+    const pdetail = panelDetail(feature, detail);
+    notePanel(); // REACH2
+    const pick = await info(`${feature} is part of ${label}.`, { modal: true, detail: offer ? `${trial.offerLine()}\n\n${pdetail}` : pdetail }, ...btns);
     if (!pick) return false;
+    if (pick === TRIAL_LABEL) { await trial.start(); last = null; changed(); return isPro(); } // TRIAL2: the tool runs now; the listeners always hear it
     if (pick === BUY_LABEL || pick === SPONSORS_BUY_LABEL) { await openPayment(); return false; }
+    // SPON1: the GitHub Sponsors button: the Worker /gh/ link (counted, 302 to the USD 19 tier), always the panel tag.
+    if (pick === PANEL_SPONSORS_LABEL && ghUrlOf(cardBuyUrl)) { await openArmed(cardRef(ghUrlOf(cardBuyUrl), ps), sponsorsRail() ? 'sponsors' : ''); return false; }
     // OFFER: straight to the card link (the Worker page now says what the info tab said; WHY1: one screen less).
-    if (pick === CARD_LABEL || pick === CARD_BUY_LABEL) { await payByCard(surface ? { surface } : 'panel'); return false; }
+    // CONV6 (T2): the direct card button: the Worker /pay/ link (302 to the USD 19 Payment Link), always the panel tag.
+    if (pick === PANEL_CARD_LABEL && payUrlOf(cardBuyUrl)) { noteCardClick(); await openArmed(cardRef(payUrlOf(cardBuyUrl), ps), 'card'); return false; }
+    if (offer && pick === SEE_PRO_LABEL && WORKER_BUY_RE.test(cardBuyUrl)) { await openArmed(cardRef(cardBuyUrl, ps), 'card'); return false; } // TRIAL2
+    if (offer && pick === NOT_NOW_LABEL) { const u = notNowUrl(ps); if (u) await open(u); return false; } // TRIAL2
+    if (pick === CARD_LABEL || pick === CARD_BUY_LABEL || pick === SEE_PRO_LABEL) { await openCard(surface ? { surface } : 'panel', pick !== SEE_PRO_LABEL); return false; } // CONV8FIX
     if (pick === NOT_NOW_LABEL) { const u = notNowUrl(surfaceOf(surface ? { surface } : 'panel', 'panel')); if (u) await open(u); return false; }
     if (pick === ENTER_KEY_LABEL) return !!(await enterKey()).pro && isPro();
     if (pick === PAYPAL_LABEL) return payWithPayPal();
@@ -907,14 +1384,19 @@ function createLicense(o) {
 
   // vscode://<publisher.name>/license?key=... from a license page or a receipt. Asks before it stores anything.
   // ZOVO1 keys are checked offline. Gumroad keys only when Gumroad is configured (one request, after the click).
+  // CONV8FIX: the one error for a /license link with no valid key (the /activate text). Fakes without an error API: none.
+  async function linkError() {
+    const w = vscode.window;
+    if (w && typeof w.showErrorMessage === 'function') await w.showErrorMessage(ACTIVATE_ERROR);
+  }
   async function handleUri(uri) {
     if (uri && /^\/activate\/?$/.test(uri.path || '')) return activateFromLink(uri);
     if (!uri || !/\/license\/?$/.test(uri.path || '')) return false;
     const key = new URLSearchParams(uri.query || '').get('key');
-    if (!key) return false;
+    if (!key) { await linkError(); return false; } // CONV8FIX
     const zovo = String(key).trim().startsWith(KEY_PREFIX);
     const g = byId('gumroad');
-    if (!zovo && !(g && /^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{8}){3}$/.test(String(key).trim()))) return false;
+    if (!zovo && !(g && /^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{8}){3}$/.test(String(key).trim()))) { await linkError(); return false; } // CONV8FIX
     const pick = await info(`Add a ${label} license key from the ${zovo ? 'license page' : 'Gumroad receipt'}?`, { modal: true }, 'Add key');
     if (pick !== 'Add key') return false;
     const r = zovo ? await keyRail.saveKey(key) : await g.unlock(String(key).trim());
@@ -985,6 +1467,10 @@ function createLicense(o) {
     payWithPayPal,
     sendTransactionId,
     requirePro,
+    badgePanel, // CONV8
+    notePanel, lastPanelAt, trustLine: () => trustLine, // REACH2
+    isPaid: paidPro, // TRIAL2: a key or a sponsorship, without the trial
+    trial: { status: () => trial.status(), enabled: () => trial.enabled(), offerable: () => trial.offerable(), item: () => trial.item, start: async () => { const r = await trial.start(); last = null; changed(); return r; } }, // TRIAL2
     panelDetail,
     buttons,
     remove,
@@ -992,6 +1478,10 @@ function createLicense(o) {
     registerCommands,
     supportDeveloper,
     installId,
+    noteOpen,
+    opensCount,
+    panelCardUrl: () => (payUrlOf(cardBuyUrl) ? cardRef(payUrlOf(cardBuyUrl), 'panel') : ''),
+    panelSponsorsUrl: () => (ghUrlOf(cardBuyUrl) ? cardRef(ghUrlOf(cardBuyUrl), 'panel') : ''), // SPON1
     cardBuyUrl,
     listing,
     infoPanel,
@@ -1006,11 +1496,17 @@ function createLicense(o) {
 }
 
 module.exports = {
+  TRIAL_LABEL, TRIAL_ENDED_LINE, TRIAL_DAYS, TRIAL_STATE_KEY, TRIAL_TODAY_ENV, TRIAL_TAG_START, TRIAL_TAG_END, // TRIAL2
+  trialStateOf, trialDaysLeftText, trialShowDate, trialAddDays, createTrial, // TRIAL2
   createLicense, createSharedRail, zovoTools, namesList, paletteCommands, readSharedFile, writeSharedFile, sharedFilePath,
   SPONSORS_ONE_TIME, PAYPAL_ME, PRICE, KEY_REQUEST_URL, MODULE_VERSION, CATEGORY, PRO_EXTENSIONS, SUPPORT_PRO_LABEL,
   BUY_LABEL, CARD_LABEL, PAYPAL_LABEL, PAID_LABEL, LABELS, CARRY_KEY, SHARED_ENV,
-  CARD_BUY_LABEL, SPONSORS_BUY_LABEL, ENTER_KEY_LABEL, CARD_BUY_RE,
-  SURFACES, PICK_TITLE, PICK_LABELS, PICK_CARD, surfaceOf, trustHint,
+  CARD_BUY_LABEL, SEE_PRO_LABEL, SPONSORS_BUY_LABEL, ENTER_KEY_LABEL, CARD_BUY_RE, PANEL_SPONSORS_LABEL,
+  SURFACES, DIRECT_SURFACES, directOf, PICK_TITLE, PICK_LABELS, PICK_CARD, surfaceOf, trustHint,
   PICK_TEAM, proinfo,
   VALUE_LINE, SELLER_LINE, NOT_NOW_LABEL, ACTIVATE_ERROR, TRIES_MAX, triesUsedLine, triesCount, langParam,
+  PANEL_CARD_LABEL, MAKER_LINE, OPENS_KEY, opensLine, payUrlOf,
+  BADGE_SURFACES, // CONV8
+  CARD_CLICK_KEY, // CONV8FIX
+  TRUST_LINE, TRUST_BASE, TRUST_REFUND, PRO_PANEL_KEY, // REACH2
 };
