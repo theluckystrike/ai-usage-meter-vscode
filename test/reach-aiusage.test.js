@@ -112,10 +112,10 @@ test('row click after the 3 tries: Pro panel -> Pay by card carries _toolbar; a 
   assert.match(st.modals.at(-1), /Export Usage to CSV is part of Zovo Pro/);
   const url = decodeURIComponent(st.external.at(-1) || '');
   assert.match(url, /license\.zovo\.one\/buy\/zovo-pro/);
-  assert.match(url, /client_reference_id=[^&]*_toolbar_aiusage(&|$)/);
+  assert.match(url, /client_reference_id=[^&]*_toolbar_aiusage(_[a-z0-9-]+)?(&|$)/);
   st.modal.push('Pay by card (USD 19)');
   await f.vscode.commands.executeCommand('aiUsageMeter.usageReport');
-  assert.ok(!/_toolbar_aiusage(&|$)/.test(decodeURIComponent(st.external.at(-1) || '')));
+  assert.ok(!/_toolbar_aiusage(_[a-z0-9-]+)?(&|$)/.test(decodeURIComponent(st.external.at(-1) || '')));
 });
 
 test('package.json: no Explorer entry and no wrapper commands (the tools take no file); menus as live', () => {

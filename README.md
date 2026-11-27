@@ -9,6 +9,13 @@ See your Claude Code 5-hour and weekly limit, plus today's Claude Code, Codex an
 
 The screenshots show the extension running in VS Code 1.142 on synthetic data made by `scripts/make-fixtures.js`. No real session or account was used.
 
+## Offline in AI IDEs and air-gapped networks
+
+Works 100% offline in Cursor, Windsurf, VSCodium, Trae, and VS Code: one-time USD 19 Personal or USD 59 Team of 5, zero subscription.
+
+- [Browse Zovo extensions for Open VSX](https://vscode.zovo.one/open-vsx/)
+- [Team and air-gapped licenses](https://vscode.zovo.one/enterprise/)
+
 ## Why use it
 
 1. Your real Claude Code limit, with no login and no network. Claude Code saves its own last reading of your plan usage (the numbers on claude.ai/settings/usage) in its config file. The meter reads that reading, so the status bar shows `Claude 5h 34% wk 61%` without an API call, a cookie or a token.
@@ -129,3 +136,11 @@ Open a [format request](https://github.com/theluckystrike/ai-usage-meter-vscode/
 - [Large JSON Viewer, JSON Browser & JSON Tree](https://marketplace.visualstudio.com/items?itemName=zovo.zovo-json-tree-viewer) shows large JSON files as a searchable tree, copies JSONPath and turns arrays of objects into a table.
 
 See [all Zovo extensions on the Marketplace](https://marketplace.visualstudio.com/publishers/zovo).
+
+## Related Offline Zovo Tools
+
+- [Large JSON Viewer & JSON Tree](https://vscode.zovo.one/extensions/zovo-json-tree-viewer/) opens large JSON files as a searchable tree with exact 64-bit numbers and table view.
+- [JSONL Viewer & NDJSON Table](https://vscode.zovo.one/extensions/zovo-jsonl-viewer/) opens Claude Code and Codex JSONL logs as a sortable table, record view, or chat view.
+- [Hex Viewer & Binary Inspector](https://vscode.zovo.one/extensions/zovo-hex-viewer/) inspects binary files offline with live struct decode and byte diff.
+
+Browse [all Zovo tools for Open VSX](https://vscode.zovo.one/open-vsx/) or view [Team and Enterprise offline licenses](https://vscode.zovo.one/enterprise/).

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.4 (2026-11-28)
+
+- Changed: the Zovo Pro checkout tag now names the editor host (for example VS Code, Cursor, Windsurf or VSCodium) and shows the current editor name in prompts.
+- Changed: sharpened the in-editor Zovo Pro tool summaries for CSV export and Markdown audit reports.
+- Added: Open VSX offline AI-IDE callout, `vscode.zovo.one/open-vsx/` and `vscode.zovo.one/enterprise/` links, and related offline Zovo tools in the README.
+- No price change. Free features stay free. Nothing shows when VS Code starts.
+
 ## 0.3.3 (2026-11-24)
 
 - New: a 7-day trial of all Pro tools. The Zovo Pro window opens only when you click a Pro tool after its free try. Its first button is "Try all Pro tools for 7 days, free, no card". The setting `zovo.aiusage.trial.enabled` removes the trial button when set to off.
